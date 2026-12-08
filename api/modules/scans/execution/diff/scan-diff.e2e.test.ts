@@ -14,6 +14,7 @@ import {
 	users,
 } from "../../../../db/schema";
 import { closeTestDbConnection } from "../../../../db/testing/connection";
+import { writeScannerFixtureManifest } from "../../../../testing/scanner-fixture-manifest";
 import { ArtifactStorage } from "../lifecycle/artifact-storage";
 import { runGitText } from "./git-command";
 import { runProfileScan } from "../profile-orchestrator";
@@ -25,6 +26,7 @@ describe("Git diff scan E2E", () => {
 	let connection: DbConnection;
 	let projectId: string;
 	let previousArtifactRoot: string | undefined;
+	let previousScannerManifest: string | undefined;
 
 	beforeEach(async () => {
 		tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), "scan-diff-e2e-"));
@@ -75,6 +77,13 @@ describe("Git diff scan E2E", () => {
 
 		previousArtifactRoot = process.env.SCAN_ARTIFACT_ROOT;
 		process.env.SCAN_ARTIFACT_ROOT = artifactRoot;
+		previousScannerManifest = process.env.VULN_WORKBENCH_SCANNER_DATA_MANIFEST;
+		process.env.VULN_WORKBENCH_SCANNER_DATA_MANIFEST =
+			await writeScannerFixtureManifest(tempRoot, {
+				gitleaks: "8.30.1",
+				osv: "2.4.0",
+				trivy: "0.72.0",
+			});
 	});
 
 	afterEach(async () => {
@@ -83,6 +92,11 @@ describe("Git diff scan E2E", () => {
 			delete process.env.SCAN_ARTIFACT_ROOT;
 		} else {
 			process.env.SCAN_ARTIFACT_ROOT = previousArtifactRoot;
+		}
+		if (previousScannerManifest === undefined) {
+			delete process.env.VULN_WORKBENCH_SCANNER_DATA_MANIFEST;
+		} else {
+			process.env.VULN_WORKBENCH_SCANNER_DATA_MANIFEST = previousScannerManifest;
 		}
 		await closeTestDbConnection(connection);
 		await fs.rm(tempRoot, { recursive: true, force: true });

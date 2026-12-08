@@ -17,7 +17,7 @@ function jobBlock(workflow: string, jobId: string): string {
 }
 
 describe("workflow supply-chain policy", () => {
-	test("runs secret scanning independently from strict verification", async () => {
+	test("runs secret scanning independently from Linux scanner checks", async () => {
 		const workflow = await readRepositoryFile(".github/workflows/verify.yml");
 		const verify = jobBlock(workflow, "verify");
 		const secretScan = jobBlock(workflow, "secret-scan");
@@ -29,6 +29,33 @@ describe("workflow supply-chain policy", () => {
 		expect(secretScan).toContain("actions/checkout@");
 		expect(secretScan).toContain("fetch-depth: 0");
 		expect(workflow).toContain("cancel-in-progress: true");
+	});
+
+	test("limits automatic verification to build, static scanner, and SQLite checks", async () => {
+		const workflow = await readRepositoryFile(".github/workflows/verify.yml");
+		const verify = jobBlock(workflow, "verify");
+		expect(workflow).toContain("push:\n    branches: [main]");
+		expect(verify).toContain("name: Linux scanner checks");
+		for (const check of [
+			"bun run typecheck",
+			"bun run build",
+			"bun run test:scan-profile-catalog",
+			"api/modules/scans/execution/diff/scan-diff.e2e.test.ts",
+			"bun run migration:verify-readiness",
+			"bun --no-env-file run backup:drill",
+		]) {
+			expect(verify).toContain(check);
+		}
+		for (const releaseCheck of [
+			"verify:strict",
+			"coverage:repository",
+			"verify:capability:full",
+			"scanner-e2e-real",
+			"scanner-hardening-receipt",
+			"verify / verify",
+		]) {
+			expect(workflow).not.toContain(releaseCheck);
+		}
 	});
 
 	test("updates and scans every maintained Docker build context", async () => {
@@ -64,11 +91,10 @@ describe("workflow supply-chain policy", () => {
 		expect(workflow).toContain("severity: HIGH,CRITICAL");
 		expect(workflow).toContain("TRIVY_IGNOREFILE: .trivyignore.yaml");
 		expect(workflow).not.toContain("trivyignores:");
-		expect(workflow).toContain('VULN_WORKBENCH_DYNAMIC_INTEGRATION: "1"');
-		expect(workflow).toContain(
-			"bun test api/modules/dynamic/dynamic-security-recipe.integration.test.ts",
-		);
-		expect(workflow).toContain('- "api/modules/dynamic/**"');
+		expect(workflow).toContain("bun run verify:toolbox-offline");
+		expect(workflow).not.toContain("benchmark:dast-real-scanners");
+		expect(workflow).not.toContain("dynamic-security-recipe.integration.test.ts");
+		expect(workflow).not.toContain('- "api/modules/dynamic/**"');
 	});
 
 	test("refreshes dependency and offline scanner data on a bounded schedule", async () => {
@@ -139,30 +165,8 @@ describe("workflow supply-chain policy", () => {
 		);
 	});
 
-	test("runs fresh capability measurements with pinned scanners and persisted evidence", async () => {
-		const [workflow, runner] = await Promise.all([
-			readRepositoryFile(".github/workflows/verify.yml"),
-			readRepositoryFile("scripts/run-capability-benchmarks.ts"),
-		]);
-		const closeout = jobBlock(workflow, "juice-shop-benchmark");
-		expect(closeout).toContain("needs: [verify, secret-scan]");
-		expect(closeout).toContain("fetch-depth: 0");
-		for (const variable of [
-			"VULN_WORKBENCH_OWASP_SEMGREP_IMAGE",
-			"VULN_WORKBENCH_OSV_FIXTURE_IMAGE",
-		]) {
-			expect(closeout).toMatch(
-				new RegExp(`${variable}: .*@sha256:[a-f0-9]{64}`),
-			);
-			expect(closeout).toContain(`docker pull "$${variable}"`);
-		}
-		expect(closeout).toContain(
-			"docker pull docker.io/bkimminich/juice-shop@sha256:",
-		);
-		expect(closeout).toContain("bun run osv-fixtures:prepare");
-		expect(closeout).toContain("bun run verify:capability:full");
-		expect(closeout).toContain(".artifacts/capability/");
-		expect(closeout).toContain("if-no-files-found: error");
+	test("requires fresh measurements and persisted evidence in the capability runner", async () => {
+		const runner = await readRepositoryFile("scripts/run-capability-benchmarks.ts");
 		expect(runner).toContain('path.join(runRoot, "benchmark.sqlite")');
 		expect(runner).toContain("capability_benchmarks_require_fresh_scan");
 		expect(runner).toContain("capability_benchmarks_source_changed");
@@ -189,9 +193,8 @@ describe("workflow supply-chain policy", () => {
 			expect(runner).toContain(artifact);
 	});
 
-	test("binds the real scanner and API-confirmed closeout receipt to the caller commit", async () => {
-		const [workflow, scannerWorkflow, zapImagePolicy] = await Promise.all([
-			readRepositoryFile(".github/workflows/verify.yml"),
+	test("keeps the fixed inputs and evidence contract for real-scanner qualification", async () => {
+		const [scannerWorkflow, zapImagePolicy] = await Promise.all([
 			readRepositoryFile(".github/workflows/scanner-e2e-real.yml"),
 			readRepositoryFile("api/modules/runtime-scans/zap-image-policy.ts"),
 		]);
@@ -199,21 +202,7 @@ describe("workflow supply-chain policy", () => {
 			/"(zaproxy\/zap-stable@sha256:[a-f0-9]{64})"/,
 		)?.[1];
 		expect(zapImage).toBeDefined();
-		expect(workflow.match(/^  scanner-hardening-receipt:$/gm)).toHaveLength(1);
-		const scanner = jobBlock(workflow, "scanner-e2e-real");
-		const receipt = jobBlock(workflow, "scanner-hardening-receipt");
-		expect(scanner).toContain("needs: [verify]");
-		expect(scanner).toContain(
-			"target_repository: ${{ vars.TODOLIST_E2E_REPOSITORY }}",
-		);
-		expect(scanner).toContain(
-			"target_ref: d87bfdd9f29aa64e484a0c4d1ad02956136dc6b0",
-		);
-		expect(receipt).toContain("needs: [verify, scanner-e2e-real]");
-		expect(receipt).toContain("capture-scanner-hardening-branch-protection.ts");
-		expect(receipt).toContain("github.ref_protected");
-		expect(receipt).toContain("--require-protected");
-		expect(receipt).not.toContain("VWB_BRANCH_PROTECTION_CONFIRMED");
+		expect(scannerWorkflow).not.toMatch(/^  (push|pull_request|schedule):/m);
 		expect(scannerWorkflow).toContain(
 			'[[ "$TARGET_REF" == "d87bfdd9f29aa64e484a0c4d1ad02956136dc6b0" ]]',
 		);

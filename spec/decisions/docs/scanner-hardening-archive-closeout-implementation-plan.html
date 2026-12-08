@@ -1298,6 +1298,11 @@ git diff --check
   </ul>
 
   <h3 id="88-protected-ci">8.8 Protected CI and archive handoff</h3>
+  <p>
+    2026年12月8日、<code>main</code>の自動CIはLinuxでの型検査、ビルド、静的スキャン、SQLite移行の回帰確認に切り替えた。
+    ここで定めた実スキャナーの証跡と保護ブランチでの昇格判定は保留とし、通常CIの合格はアーカイブ判定に使わない。
+    以下に当初の昇格手順と証跡の要件を残す。
+  </p>
   <h4 id="881-ci-caller">8.8.1 CI caller contract</h4>
   <ol>
     <li>
