@@ -1,292 +1,176 @@
+import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./test";
 
-const timestamp = "2026-08-06T00:12:43.000Z";
-const project = {
-	id: "project-overview-e2e",
-	name: "vulnWorkbench",
-	repositoryName: "vulnWorkbench",
-	defaultBranch: "main",
-	createdAt: timestamp,
-	updatedAt: timestamp,
-};
-const scan = {
-	id: "scan-overview-e2e",
-	projectId: project.id,
-	profile: "baseline",
-	status: "completed",
-	startedAt: "2026-08-06T00:10:00.000Z",
-	completedAt: timestamp,
-	createdByUserId: "user-e2e",
-	summary: null,
-	metadata: {},
-	createdAt: "2026-08-06T00:09:00.000Z",
-	updatedAt: timestamp,
-};
-
-const readinessItem = (
-	status: "available" | "missing",
-	reasonCodes: string[] = [],
-) => ({ status, reasonCodes });
-
-function readiness(status: "available" | "missing", reasons: string[] = []) {
-	const item = readinessItem(status, reasons);
-	return {
-		export: item,
-		fileRiskIndex: item,
-		evidenceGraph: item,
-		codeStructure: item,
-		semanticIndex: item,
-		agentBundle: item,
-		ontologyHandoff: item,
-	};
+async function signIn(page: Page, url: string) {
+	await page.goto(url);
+	await page.getByLabel("Email").fill("admin-e2e@example.com");
+	await page.getByLabel("Password").fill("E2eAdminPassword!42");
+	await page.getByRole("button", { name: "ログイン" }).click();
+	await expect(page.getByRole("button", { name: "Logout" })).toBeVisible();
 }
 
-function projectView(generated: boolean, selectedScan = scan) {
-	return {
-		project,
-		latestUsableScan: selectedScan,
-		selectedScan,
-		selection: {
-			requestedScanRunId: null,
-			selectedScanRunId: selectedScan.id,
-			isLatest: true,
-			selectionReason: "latest_completed",
-		},
-		generation: generated
-			? {
-					generationId: "generation-overview-e2e",
-					generatedAt: timestamp,
-					sourceTreeHash: "a".repeat(64),
-					sourceStateHash: "b".repeat(64),
-					snapshotRef: "snapshot-overview-e2e",
-					exportHash: "c".repeat(64),
-					status: "available",
-				}
-			: null,
-		export: generated
-			? {
-					scan: { findingCount: 2 },
-					scanSummary: {
-						riskBand: "high",
-						evidenceQuality: "strong",
-						degradedReasons: [],
-					},
-				}
-			: null,
-		manifest: null,
-		readiness: generated
-			? readiness("available")
-			: readiness("missing", ["generation_missing"]),
-		degradedReasons: generated ? [] : ["generation_missing"],
-	};
-}
-
-function emptyProjectView() {
-	return {
-		project,
-		latestUsableScan: null,
-		selectedScan: null,
-		selection: {
-			requestedScanRunId: null,
-			selectedScanRunId: null,
-			isLatest: true,
-			selectionReason: "none",
-		},
-		generation: null,
-		export: null,
-		manifest: null,
-		readiness: readiness("missing", ["scan_missing"]),
-		degradedReasons: ["scan_missing"],
-	};
-}
-
-async function mockProjectOverview(
-	page: Page,
-	options: {
-		scanAvailable: boolean;
-		scanStatus?: "completed" | "running";
-		viewGate?: Promise<void>;
-	},
-) {
-	let generated = false;
-	let refreshRequests = 0;
-	const selectedScan = options.scanStatus
-		? { ...scan, status: options.scanStatus }
-		: scan;
-	await page.route("**/api/**", async (route) => {
-		const request = route.request();
-		const url = new URL(request.url());
-		const path = url.pathname;
-		const json = (body: unknown, status = 200) =>
-			route.fulfill({
-				status,
-				contentType: "application/json",
-				body: JSON.stringify(body),
-			});
-		if (path === "/api/auth/me") {
-			return json({
-				user: {
-					id: "user-e2e",
-					email: "overview@example.com",
-					displayName: "Overview E2E",
-					role: "admin",
-				},
-			});
-		}
-		if (path === "/api/sources/health") {
-			return json({ service: "ok", git: null });
-		}
-		if (path === "/api/health") {
-			return json({ status: "ok", service: "vuln-workbench" });
-		}
-		if (path === "/api/sources/categories") {
-			return json({ items: ["tech"] });
-		}
-		if (path === "/api/settings/system-context") {
-			return json({ systemContext: "", updatedAt: null });
-		}
-		if (path === `/api/projects/${project.id}/intelligence`) {
-			await options.viewGate;
-			return json(
-				options.scanAvailable
-					? projectView(generated, selectedScan)
-					: emptyProjectView(),
-			);
-		}
+test("projects use registered paths and scan history and preserve direct links after sign-in", async ({
+	page,
+}) => {
+	const retiredRequests: string[] = [];
+	page.on("request", (request) => {
+		const pathname = new URL(request.url()).pathname;
 		if (
-			path === `/api/projects/${project.id}/intelligence/refresh` &&
-			request.method() === "POST"
+			pathname.startsWith("/api/") &&
+			(/\/api\/(chat|search|agentic-search|sources)\b/.test(pathname) ||
+				pathname.includes("/intelligence"))
 		) {
-			refreshRequests += 1;
-			generated = true;
-			return json({ ok: true, status: "completed" });
+			retiredRequests.push(pathname);
 		}
-		if (path === "/api/scans" && url.searchParams.get("projectId") === project.id) {
-			return json({ scans: options.scanAvailable ? [selectedScan] : [] });
-		}
-		if (path === `/api/projects/${project.id}/threat-model-runs`) {
-			return json({ runs: [] });
-		}
-		if (path === `/api/projects/${project.id}/business-logic-scenarios`) {
-			return json({ scenarios: [] });
-		}
-		if (path === `/api/projects/${project.id}/active-assessment-runs`) {
-			return json({ runs: [] });
-		}
-		return json({ message: `Unhandled E2E route: ${path}` }, 404);
 	});
-	return { refreshRequests: () => refreshRequests };
-}
+	await signIn(page, "/");
+	await expect(page).toHaveURL(/\/scans$/);
 
-async function expectNoSeriousAccessibilityViolations(page: Page) {
-	const result = await new AxeBuilder({ page })
-		.withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+	const navigation = page.getByRole("navigation", { name: "Primary" });
+	await expect(
+		navigation.getByRole("link", { name: /^(Chat|Knowledge|Search)$/ }),
+	).toHaveCount(0);
+	await navigation.getByRole("link", { name: "Projects" }).click();
+
+	const fixture = path.resolve(".tmp/e2e/projects/fixture-project-overview");
+	await page.getByRole("button", { name: "Register", exact: true }).click();
+	await page.getByLabel("Repository Path").fill(fixture);
+	const registered = page.waitForResponse(
+		(response) =>
+			response.request().method() === "POST" &&
+			new URL(response.url()).pathname === "/api/projects",
+	);
+	await page
+		.locator("form.project-register-grid")
+		.getByRole("button", { name: "Register", exact: true })
+		.click();
+	const registration = await registered;
+	expect(registration.status()).toBe(201);
+	const { project } = (await registration.json()) as {
+		project: { id: string; name: string };
+	};
+
+	await expect(
+		page.getByRole("heading", { name: project.name, exact: true }),
+	).toBeVisible();
+	await expect(page.getByText("スキャン履歴はありません。")).toBeVisible();
+	await expect(
+		page.getByText("スキャン対象として利用可能", { exact: true }),
+	).toBeVisible();
+
+	const projectsUrl = new URL(page.url()).pathname;
+	await page.route(`**/api/scans?projectId=${project.id}`, (route) =>
+		route.fulfill({
+			status: 503,
+			json: { message: "Fixture history unavailable" },
+		}),
+	);
+	await page.reload();
+	await expect(page.getByRole("alert")).toHaveText(
+		"プロジェクト情報を読み込めませんでした。",
+	);
+	await page.unroute(`**/api/scans?projectId=${project.id}`);
+	await page.getByRole("button", { name: "再読込" }).click();
+	await expect(page.getByText("スキャン履歴はありません。")).toBeVisible();
+
+	await page.getByRole("button", { name: "Logout" }).click();
+	await expect(page.getByLabel("Email")).toBeVisible();
+	await signIn(page, `${projectsUrl}/intelligence`);
+	await expect(page).toHaveURL(new RegExp(`${projectsUrl}$`));
+	await expect(
+		page.getByRole("heading", { name: project.name, exact: true }),
+	).toBeVisible();
+	const accessibility = await new AxeBuilder({ page })
+		.withTags(["wcag2a", "wcag2aa"])
 		.analyze();
-	const blocking = result.violations.filter(
-		(item) => item.impact === "serious" || item.impact === "critical",
-	);
-	expect(blocking).toEqual([]);
-}
+	expect(
+		accessibility.violations.filter(
+			(item) => item.impact === "serious" || item.impact === "critical",
+		),
+	).toEqual([]);
 
-test("project Overview separates a completed scan from missing Intelligence and generates it", async ({
-	page,
-}) => {
-	const state = await mockProjectOverview(page, { scanAvailable: true });
-	await page.goto(`/projects/${project.id}`);
-
-	await expect(page.getByRole("heading", { name: "プロジェクト概要" })).toBeVisible();
-	await expect(page.getByText("完了", { exact: true }).first()).toBeVisible();
-	await expect(page.getByText("未生成", { exact: true })).toBeVisible();
-	await expect(page.getByText("generation_missing")).toHaveCount(0);
-	await expect(page.getByText("Risk Band")).toHaveCount(0);
-	await expect(page.getByRole("alert")).toHaveCount(0);
-	await expectNoSeriousAccessibilityViolations(page);
-
-	await page.getByRole("button", { name: "Intelligenceを生成" }).click();
-	await expect.poll(state.refreshRequests).toBe(1);
-	await expect(page.getByText("利用可能", { exact: true }).first()).toBeVisible();
-	await expect(page.getByText("高", { exact: true })).toBeVisible();
+	await page.getByRole("link", { name: "Scansを開く" }).click();
+	await expect(page).toHaveURL(new RegExp(`/scans\\?projectId=${project.id}$`));
+	const profile = page.getByLabel("スキャンプロファイル", { exact: true });
+	await expect(profile).toHaveValue("source-assurance");
+	await page
+		.getByRole("combobox", { name: "Scan target", exact: true })
+		.selectOption("working_tree");
+	await expect(profile).toHaveValue("change-gate");
+	await page
+		.getByRole("combobox", { name: "Scan target", exact: true })
+		.selectOption("full");
+	await expect(profile).toHaveValue("source-assurance");
 	await expect(
-		page.getByRole("link", { name: "Intelligenceを開く" }),
-	).toBeVisible();
+		page.getByRole("button", { name: "スキャンを開始", exact: true }),
+	).toBeEnabled();
 
-	const projectTabs = page.getByRole("navigation", { name: "プロジェクト" });
-	await expect(projectTabs.getByRole("link")).toHaveText([
-		"Overview",
-		"Scans",
-		"Intelligence",
-	]);
-	await expect(
-		projectTabs.getByRole("link", { name: "Overview" }),
-	).toHaveAttribute("aria-current", "page");
-	await expectNoSeriousAccessibilityViolations(page);
-});
-
-test("project Overview explains that a scan is required before Intelligence", async ({
-	page,
-}) => {
-	await page.setViewportSize({ width: 390, height: 844 });
-	await mockProjectOverview(page, { scanAvailable: false });
-	await page.goto(`/projects/${project.id}`);
-
-	await expect(page.getByText("スキャンはまだありません")).toBeVisible();
-	await expect(page.getByText("スキャンが必要", { exact: true })).toBeVisible();
-	await expect(page.getByRole("link", { name: "スキャンを開始" })).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Intelligenceを生成" }),
-	).toHaveCount(0);
-	await expect
-		.poll(() =>
-			page.evaluate(
-				() =>
-					document.documentElement.scrollWidth <=
-					document.documentElement.clientWidth,
-			),
-		)
-		.toBe(true);
-	await expectNoSeriousAccessibilityViolations(page);
-});
-
-test("project Overview keeps loading distinct from empty and missing states", async ({
-	page,
-}) => {
-	let releaseView: (() => void) | undefined;
-	const viewGate = new Promise<void>((resolve) => {
-		releaseView = resolve;
+	const secondRegistration = await page.request.post("/api/projects", {
+		data: { repoPath: fixture + "-other", defaultBranch: "main" },
 	});
-	await mockProjectOverview(page, { scanAvailable: true, viewGate });
-
-	await page.goto(`/projects/${project.id}`);
+	expect(secondRegistration.status()).toBe(201);
+	const { project: other } = (await secondRegistration.json()) as {
+		project: { name: string };
+	};
+	const pending = Promise.withResolvers<void>();
+	await page.route("**/api/projects/" + project.id, async (route) => {
+		const response = await route.fetch();
+		await pending.promise;
+		await route.fulfill({ response });
+	});
+	try {
+		await navigation.getByRole("link", { name: "Projects" }).click();
+		await page
+			.getByRole("link", { name: project.name + "を開く", exact: true })
+			.click();
+		await expect(page.getByRole("status")).toHaveText(
+			"プロジェクト情報を読み込んでいます…",
+		);
+		await navigation.getByRole("link", { name: "Projects" }).click();
+		await page
+			.getByRole("link", { name: other.name + "を開く", exact: true })
+			.click();
+		await expect(
+			page.getByRole("heading", { name: other.name, exact: true }),
+		).toBeVisible();
+	} finally {
+		pending.resolve();
+		await page.unrouteAll({ behavior: "wait" });
+	}
 	await expect(
-		page.getByRole("status").getByText("プロジェクト情報を読み込んでいます…"),
+		page.getByRole("heading", { name: other.name, exact: true }),
 	).toBeVisible();
-	await expect(page.getByText("スキャンはまだありません")).toHaveCount(0);
-	await expect(page.getByText("プロジェクトが見つかりません。")).toHaveCount(
-		0,
-	);
-
-	releaseView?.();
-	await expect(page.getByRole("heading", { name: "プロジェクト概要" })).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: project.name, exact: true }),
+	).toHaveCount(0);
+	expect(retiredRequests).toEqual([]);
 });
 
-test("project Overview waits for a running scan before generating Intelligence", async ({
+test("retired authenticated routes return 404 and the browser redirects to Scans", async ({
 	page,
 }) => {
-	await mockProjectOverview(page, {
-		scanAvailable: true,
-		scanStatus: "running",
-	});
-	await page.goto(`/projects/${project.id}?scanRunId=${scan.id}`);
-
-	await expect(
-		page
-			.getByRole("region", { name: "スキャン", exact: true })
-			.getByText("実行中", { exact: true }),
-	).toBeVisible();
-	await expect(page.getByText("スキャン完了待ち", { exact: true })).toBeVisible();
-	await expect(page.getByText("最新スキャンを確認")).toHaveCount(0);
-	await expect(
-		page.getByRole("button", { name: "Intelligenceを生成" }),
-	).toHaveCount(0);
+	await signIn(page, "/chat");
+	for (const link of ["/chat", "/knowledge", "/search"]) {
+		await page.goto(link);
+		await expect(page).toHaveURL(/\/scans$/);
+	}
+	for (const url of [
+		"/api/projects/intelligence-summaries",
+		"/api/projects/retired-identifier/intelligence",
+		"/api/scans/retired-identifier/intelligence/export",
+		"/api/sources/health",
+		"/api/chat/conversations",
+		"/api/artifacts/retired-identifier",
+		"/api/settings/system-context",
+	]) {
+		const response = await page.request.get(url);
+		expect(response.status(), url).toBe(404);
+	}
+	for (const url of ["/api/search", "/api/agentic-search"]) {
+		const response = await page.request.post(url, {
+			data: { query: "fixture" },
+		});
+		expect(response.status(), url).toBe(404);
+	}
 });

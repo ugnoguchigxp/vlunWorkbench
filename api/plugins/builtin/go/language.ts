@@ -1,5 +1,5 @@
 import type { TechnologyPluginV1 } from "../../../modules/project-capabilities/plugin-contract";
-import { GO_SOURCE_ANALYZER } from "../../../modules/static-intelligence/project-structure/analyzers/go";
+import { GO_SOURCE_ANALYZER } from "../../../modules/project-capabilities/project-structure/analyzers/go";
 import { pathDetector } from "../helpers";
 
 const PLUGIN_ID = "language.go";

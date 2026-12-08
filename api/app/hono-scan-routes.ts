@@ -47,7 +47,6 @@ import { createScanLaunchesRoute } from "../routes/scan-launches.route";
 import { createScanProfilesRoute } from "../routes/scan-profiles.route";
 import { createScanReportsRoute } from "../routes/scan-reports.route";
 import { createScansRoute } from "../routes/scans.route";
-import { createStaticIntelligenceRoute } from "../routes/static-intelligence.route";
 import { createThreatModelsRoute } from "../routes/threat-models.route";
 
 import type { AppRuntime } from "./hono-runtime";
@@ -148,17 +147,6 @@ export function registerScanRoutes(app: Hono, runtime: AppRuntime): void {
 	}
 
 	app.route(
-		"/api",
-		createStaticIntelligenceRoute({
-			db: runtime.dbConnection.db,
-			projectRepository,
-			scanRepository,
-		}),
-	);
-	// Register the static intelligence routes before /api/projects/:projectId.
-	// Hono resolves matching routes in registration order, and otherwise treats
-	// "intelligence-summaries" as a project ID.
-	app.route(
 		"/api/projects",
 		createProjectsRoute({
 			projectRepository,
@@ -230,7 +218,6 @@ export function registerScanRoutes(app: Hono, runtime: AppRuntime): void {
 			projectRepository,
 			reviewRepository: findingReviewRepository,
 			decisionRepository: findingDecisionRepository,
-			llmProvider: runtime.llmProvider,
 			llmRouter: runtime.llmRouter,
 			env: runtime.env,
 			db: runtime.dbConnection.db,

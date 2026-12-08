@@ -20,7 +20,6 @@ const ignoredRootDirectories = new Set(["artifacts"]);
 
 export const nodeVitestFiles = [
 	"api/modules/dast/playwright-browser-adapter.test.ts",
-	"api/modules/static-intelligence/static-intelligence-mcp-stdio.test.ts",
 ] as const;
 
 const extendedTimeoutBunTestFiles = new Set([
@@ -29,11 +28,6 @@ const extendedTimeoutBunTestFiles = new Set([
 	"api/modules/integrations/nightworkers/nightworkers-workspace-target-state.test.ts",
 	"api/modules/scans/execution/profile-runner.test.ts",
 	"api/operations/database-backup.test.ts",
-	"api/modules/static-intelligence/intelligence-agent-query-cli.test.ts",
-	"api/modules/static-intelligence/intelligence-exploration-catalog-cli.test.ts",
-	"api/modules/static-intelligence/intelligence-export-cli.test.ts",
-	"api/modules/static-intelligence/intelligence-guardrail-material-cli.test.ts",
-	"api/modules/static-intelligence/intelligence-knowledge-source-cli.test.ts",
 	"api/modules/integrations/nightworkers/nightworkers-workspace-target-grant-cli.test.ts",
 	"api/modules/integrations/nightworkers/nightworkers-integration.service.test.ts",
 ]);

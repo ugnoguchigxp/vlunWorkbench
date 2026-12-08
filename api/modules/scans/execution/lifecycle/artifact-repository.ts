@@ -1,6 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { AppDatabase } from "../../../../db";
 import { scanArtifacts } from "../../../../db/schema";
+import { scannerHistoryArtifactFilter } from "../../scanner-history-filters";
 
 export class ArtifactRepository {
 	constructor(private readonly db: AppDatabase) {}
@@ -38,6 +39,15 @@ export class ArtifactRepository {
 	async listArtifacts(scanRunId: string) {
 		return await this.db.query.scanArtifacts.findMany({
 			where: eq(scanArtifacts.scanRunId, scanRunId),
+		});
+	}
+
+	async listScannerArtifacts(scanRunId: string) {
+		return await this.db.query.scanArtifacts.findMany({
+			where: and(
+				eq(scanArtifacts.scanRunId, scanRunId),
+				scannerHistoryArtifactFilter(),
+			),
 		});
 	}
 }

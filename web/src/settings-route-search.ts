@@ -3,7 +3,6 @@ export const settingsSectionIds = [
 	"ai-models",
 	"task-routing",
 	"scan-execution",
-	"system-context",
 	"security",
 	"advanced",
 ] as const;
@@ -17,7 +16,6 @@ const nonOverviewSections = new Set<SettingsSearch["section"]>([
 	"ai-models",
 	"task-routing",
 	"scan-execution",
-	"system-context",
 	"security",
 	"advanced",
 ]);

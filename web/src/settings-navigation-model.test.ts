@@ -7,7 +7,7 @@ import {
 describe("settings navigation", () => {
 	it("does not expose admin sections to members", () => {
 		const items = visibleSettingsNavigation(false);
-		expect(items.map((item) => item.id)).toEqual(["overview", "system-context"]);
+		expect(items.map((item) => item.id)).toEqual(["overview"]);
 		expect(searchSettingsNavigation(items, "Codex")).toEqual([]);
 	});
 

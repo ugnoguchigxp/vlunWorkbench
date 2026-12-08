@@ -242,8 +242,6 @@ export async function fetchScanFindings(scanRunId: string): Promise<Finding[]> {
 	return findings;
 }
 
-export * from "./scans-intelligence";
-
 export type FindingReview = {
 	id: string;
 	findingId: string;

@@ -30,6 +30,7 @@ export function ScanLaunchCard({
 	selectedProfileId,
 	scanTargetKind,
 	disabled,
+	startDisabled,
 	isScanning,
 	onProfileChange,
 	onTargetChange,
@@ -40,6 +41,7 @@ export function ScanLaunchCard({
 	selectedProfileId: string;
 	scanTargetKind: ScanTargetKind;
 	disabled: boolean;
+	startDisabled?: boolean;
 	isScanning: boolean;
 	onProfileChange: (profileId: string) => void;
 	onTargetChange: (target: ScanTargetKind) => void;
@@ -48,7 +50,13 @@ export function ScanLaunchCard({
 }) {
 	const [showProfileHelp, setShowProfileHelp] = useState(false);
 	const profile = profiles.find((item) => item.id === selectedProfileId);
-	const targets = profile?.supportedTargets ?? ["full"];
+	const targets = (Object.keys(targetLabels) as ScanTargetKind[]).filter(
+		(target) =>
+			target === scanTargetKind ||
+			profiles.some((item) =>
+				(item.supportedTargets ?? ["full"]).includes(target),
+			),
+	);
 	return (
 		<section className="workspace-launch-card">
 			<div>
@@ -119,7 +127,7 @@ export function ScanLaunchCard({
 				type="button"
 				variant="primary"
 				onClick={onStart}
-				disabled={disabled || isScanning}
+				disabled={disabled || startDisabled || isScanning}
 			>
 				<Play className="icon" />
 				{isScanning ? "スキャン中" : "スキャンを開始"}

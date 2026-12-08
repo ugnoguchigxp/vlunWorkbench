@@ -5,7 +5,11 @@ import os from "node:os";
 import path from "node:path";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import * as sqliteVec from "sqlite-vec";
-import { configureSqliteExtensionLoading, type DbConnection } from "..";
+import {
+	configureSqliteExtensionLoading,
+	createDbConnection,
+	type DbConnection,
+} from "..";
 import { canonicalDatabasePath } from "../database-url";
 import * as schema from "../schema";
 
@@ -50,7 +54,6 @@ export type LocalRuntimeDatabaseFixture = {
 	sqliteVersion: string;
 	insertMutation(value: string): void;
 	readFindingPage(): number;
-	readCurrentIntelligenceGeneration(): number | null;
 	close(): void;
 };
 
@@ -74,29 +77,17 @@ export function createLocalRuntimeDatabaseFixture(
 	sqlite.exec(
 		"CREATE INDEX findings_page ON findings(scan_id, created_at, id)",
 	);
-	sqlite.exec(
-		"CREATE TABLE intelligence_generations (id INTEGER PRIMARY KEY, project_id TEXT NOT NULL, created_at INTEGER NOT NULL, snapshot_json TEXT NOT NULL)",
-	);
 	const insertMutation = sqlite.prepare(
 		"INSERT INTO benchmark_mutations (value) VALUES (?)",
 	);
 	const insertFinding = sqlite.prepare(
 		"INSERT INTO findings (scan_id, created_at, title) VALUES ('s-1', ?, ?)",
 	);
-	const insertGeneration = sqlite.prepare(
-		"INSERT INTO intelligence_generations (project_id, created_at, snapshot_json) VALUES ('p-1', ?, ?)",
-	);
 	if (options.populateReadFixtures) {
 		sqlite.exec("BEGIN IMMEDIATE");
 		try {
 			for (let index = 0; index < 10_000; index += 1) {
 				insertFinding.run(index, `finding-${index}`);
-			}
-			for (let index = 0; index < 100; index += 1) {
-				insertGeneration.run(
-					index,
-					JSON.stringify({ generation: index, modules: ["api", "web"] }),
-				);
 			}
 			sqlite.exec("COMMIT");
 		} catch (error) {
@@ -124,21 +115,41 @@ export function createLocalRuntimeDatabaseFixture(
 					"SELECT id, title FROM findings WHERE scan_id = ? AND (created_at > ? OR (created_at = ? AND id > ?)) ORDER BY created_at, id LIMIT 101",
 				)
 				.all("s-1", 4_999, 4_999, 5_000).length,
-		readCurrentIntelligenceGeneration: () => {
-			const row = sqlite
-				.query<{ snapshot_json: string }, [string]>(
-					"SELECT snapshot_json FROM intelligence_generations WHERE project_id = ? ORDER BY created_at DESC LIMIT 1",
-				)
-				.get("p-1");
-			return row
-				? (JSON.parse(row.snapshot_json) as { generation: number }).generation
-				: null;
-		},
 		close: () => sqlite.close(),
 	};
 }
 
 type Migration = { filename: string; sql: string };
+
+async function readFixtureMigrations(directory: string): Promise<Migration[]> {
+	const filenames = (await readdir(directory))
+		.filter((filename) => filename.endsWith(".sql"))
+		.sort((left, right) => left.localeCompare(right));
+	return await Promise.all(
+		filenames.map(async (filename) => ({
+			filename,
+			sql: await readFile(path.join(directory, filename), "utf8"),
+		})),
+	);
+}
+
+export async function createMigratedMemoryDbFixture(
+	directory: string,
+): Promise<DbConnection> {
+	if (process.env.NODE_ENV === "production") {
+		throw new Error("Migration fixtures are unavailable in production.");
+	}
+	const connection = createDbConnection(":memory:");
+	try {
+		for (const migration of await readFixtureMigrations(directory)) {
+			connection.sqlite.exec(migration.sql);
+		}
+		return connection;
+	} catch (error) {
+		await closeTestDbConnection(connection);
+		throw error;
+	}
+}
 
 function createMigrationFixture(filePath: string): Database {
 	const database = new Database(filePath, { create: true, strict: true });
@@ -195,16 +206,7 @@ export async function verifyMigrationReadinessFixtures(): Promise<{
 	if (process.env.NODE_ENV === "production") {
 		throw new Error("Migration fixtures are unavailable in production.");
 	}
-	const directory = path.resolve("drizzle");
-	const filenames = (await readdir(directory))
-		.filter((filename) => filename.endsWith(".sql"))
-		.sort((left, right) => left.localeCompare(right));
-	const migrations = await Promise.all(
-		filenames.map(async (filename) => ({
-			filename,
-			sql: await readFile(path.join(directory, filename), "utf8"),
-		})),
-	);
+	const migrations = await readFixtureMigrations(path.resolve("drizzle"));
 	const latest = migrations.at(-1);
 	if (migrations.length < 2 || !latest) {
 		throw new Error("Migration fixture is incomplete.");

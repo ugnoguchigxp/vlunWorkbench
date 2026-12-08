@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { rename, writeFile } from "node:fs/promises";
 import { users } from "../../schema";
 import { SqliteWriterClient } from "../client";
 
@@ -22,12 +22,17 @@ await client.db.insert(users).values({
 	updatedAt: now,
 });
 const health = await client.health();
+const pendingOutputPath = `${outputPath}.tmp`;
 await writeFile(
-	outputPath,
+	pendingOutputPath,
 	`${JSON.stringify({
 		writerInstanceId: health.writerInstanceId,
 		pid: health.pid,
 	})}\n`,
 	{ encoding: "utf8", flag: "wx" },
 );
+await rename(pendingOutputPath, outputPath);
+// The test runner can reap the elected client's descendants once it exits.
+// Keep every independent client alive until all writes have finished.
+await Bun.stdin.text();
 await client.close();

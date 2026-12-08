@@ -390,7 +390,10 @@ describe("GitleaksRunner", () => {
 			const outputIdx = args.indexOf("--report-path");
 			const writePromise =
 				outputIdx !== -1 && args[outputIdx + 1]
-					? fs.writeFile(args[outputIdx + 1] as string, JSON.stringify([]))
+					? fs.writeFile(
+							args[outputIdx + 1] as string,
+							JSON.stringify([{ File: path.join(scanSource, "src", "app.ts") }]),
+						)
 					: Promise.resolve();
 			return {
 				exited: writePromise.then(() => 0),
@@ -416,6 +419,7 @@ describe("GitleaksRunner", () => {
 		expect(scanSource).toBeTruthy();
 		expect(path.resolve(scanSource)).not.toBe(path.resolve(tempDir));
 		expect(scanConfig).toBe(path.join(scanSource, ".gitleaks.toml"));
+		expect(result.rawJson).toEqual([{ File: "src/app.ts" }]);
 		expect(result.executionMetadata?.scopeWorkspace).toEqual({
 			applied: true,
 			copiedFiles: 2,

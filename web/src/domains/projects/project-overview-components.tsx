@@ -1,89 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, RefreshCw } from "lucide-react";
 import type { ScanRun } from "../../api";
-import { Button } from "../../ui";
 import {
 	formatScanOutcome,
 	getProfileDisplay,
 } from "../scans/scan-profile-display";
 import { formatDateTime } from "../scans/scans-utils";
-import type {
-	ProjectOverviewAction,
-	ProjectOverviewTone,
-} from "./project-overview-view-model";
-
-export function OverviewStatus({
-	label,
-	tone,
-}: {
-	label: string;
-	tone: ProjectOverviewTone;
-}) {
-	return (
-		<span className={`project-overview-status tone-${tone}`} role="status">
-			<span aria-hidden="true" className="project-overview-status-dot" />
-			{label}
-		</span>
-	);
-}
-
-export function OverviewAction({
-	action,
-	label,
-	projectId,
-	scanRunId,
-	refreshing,
-	onRefreshAnalysis,
-}: {
-	action: ProjectOverviewAction;
-	label: string;
-	projectId: string;
-	scanRunId: string | null;
-	refreshing: boolean;
-	onRefreshAnalysis: () => void;
-}) {
-	if (action === "generate_intelligence" || action === "retry_intelligence") {
-		return (
-			<Button
-				type="button"
-				variant="primary"
-				className="project-overview-primary-action"
-				onClick={onRefreshAnalysis}
-				disabled={refreshing || !scanRunId}
-			>
-				<RefreshCw className={refreshing ? "icon animate-spin" : "icon"} />
-				{refreshing ? "生成中…" : label}
-			</Button>
-		);
-	}
-	if (action === "open_intelligence") {
-		return (
-			<Link
-				to="/projects/$projectId/intelligence"
-				params={{ projectId }}
-				search={{ scanRunId: scanRunId ?? undefined }}
-				className="project-open-link project-overview-primary-action"
-			>
-				{label}
-				<ChevronRight className="icon" />
-			</Link>
-		);
-	}
-	return (
-		<Link
-			to="/scans"
-			search={{
-				projectId,
-				scanRunId:
-					action === "open_scan" ? (scanRunId ?? undefined) : undefined,
-			}}
-			className="project-open-link project-overview-primary-action"
-		>
-			{label}
-			<ChevronRight className="icon" />
-		</Link>
-	);
-}
 
 export function RecentScanTable({
 	projectId,

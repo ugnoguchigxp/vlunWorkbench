@@ -182,17 +182,8 @@ async function databaseReads(samples: number): Promise<WorkloadObservation[]> {
 			}
 		},
 	);
-	const intelligence = await runRepeated(
-		"static_intelligence_current_read",
-		samples,
-		() => {
-			if (fixture.readCurrentIntelligenceGeneration() !== 99) {
-				throw new Error("Intelligence fixture drifted.");
-			}
-		},
-	);
 	fixture.close();
-	return [pagination, intelligence];
+	return [pagination];
 }
 
 async function diagnosticAdmission(

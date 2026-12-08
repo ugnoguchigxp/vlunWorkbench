@@ -106,88 +106,6 @@
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
-      "file": "api/routes/agentic-search.route.ts",
-      "line": 36,
-      "method": "POST",
-      "relativePath": "/",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", AgenticSearchRequestSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/agentic-search.route.ts",
-      "boundaryReview": "Authenticated user passed to service; shared knowledge search is not project-owned. AgenticSearchRequestSchema validates body.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/artifacts.route.ts",
-      "line": 109,
-      "method": "PUT",
-      "relativePath": "/:artifactId",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"param\", ArtifactParamSchema",
-        "zValidator(\"json\", UpdateArtifactSchema",
-        "c.req.valid(\"param\")",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/artifacts.route.ts",
-      "boundaryReview": "ArtifactParamSchema and query/body schemas; conversation userId scoped SQL before read/update.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/artifacts.route.ts",
-      "line": 72,
-      "method": "GET",
-      "relativePath": "/:artifactId",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"param\", ArtifactParamSchema",
-        "c.req.valid(\"param\")"
-      ],
-      "validationLocation": "api/routes/artifacts.route.ts",
-      "boundaryReview": "ArtifactParamSchema and query/body schemas; conversation userId scoped SQL before read/update.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/artifacts.route.ts",
-      "line": 40,
-      "method": "GET",
-      "relativePath": "/",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", ArtifactsQuerySchema",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/artifacts.route.ts",
-      "boundaryReview": "ArtifactParamSchema and query/body schemas; conversation userId scoped SQL before read/update.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
       "file": "api/routes/assessment-campaigns.route.ts",
       "line": 5,
       "method": "GET",
@@ -500,128 +418,6 @@
       "authorizationMarkers": [
         "getAuthContextUser",
         "ownerUserId"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 207,
-      "method": "POST",
-      "relativePath": "/stream",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", chatRequestSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 195,
-      "method": "POST",
-      "relativePath": "/",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", chatRequestSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 165,
-      "method": "DELETE",
-      "relativePath": "/conversations/:conversationId",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"param\", ConversationParamSchema",
-        "c.req.valid(\"param\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 129,
-      "method": "GET",
-      "relativePath": "/conversations/:conversationId/retrieval-logs",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", RetrievalLogsQuerySchema",
-        "zValidator(\"param\", ConversationParamSchema",
-        "c.req.valid(\"param\")",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 66,
-      "method": "GET",
-      "relativePath": "/conversations/:conversationId/messages",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"param\", ConversationParamSchema",
-        "c.req.valid(\"param\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/chat.route.ts",
-      "line": 45,
-      "method": "GET",
-      "relativePath": "/conversations",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", ConversationsQuerySchema",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/chat.route.ts",
-      "boundaryReview": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
       ],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
@@ -1740,7 +1536,7 @@
         "c.req.valid(\"json\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1758,7 +1554,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1779,7 +1575,7 @@
         "c.req.text()"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1797,7 +1593,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1815,7 +1611,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1833,7 +1629,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1851,7 +1647,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1870,7 +1666,7 @@
         "c.req.param(\"groupId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1888,7 +1684,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1906,7 +1702,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1928,7 +1724,7 @@
         "c.req.valid(\"query\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1946,7 +1742,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1965,7 +1761,7 @@
         "c.req.param(\"artifactId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -1983,7 +1779,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -2001,7 +1797,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -2021,7 +1817,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -2039,7 +1835,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -2057,7 +1853,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser"
       ],
@@ -2074,7 +1870,7 @@
         "c.req.param(\"scanRunId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "checkScanOwnership"
@@ -2092,7 +1888,7 @@
         "c.req.query(\"projectId\")"
       ],
       "validationLocation": "api/routes/scans.route.ts",
-      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
+      "boundaryReview": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
       "authorizationMarkers": [
         "getAuthContextUser",
         "ownerUserId"
@@ -2101,26 +1897,8 @@
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
-      "file": "api/routes/search.route.ts",
-      "line": 30,
-      "method": "POST",
-      "relativePath": "/",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", SearchRequestSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/search.route.ts",
-      "boundaryReview": "SearchRequestSchema; authenticated shared-source retrieval, no project ownership semantics.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
       "file": "api/routes/settings.route.ts",
-      "line": 196,
+      "line": 166,
       "method": "POST",
       "relativePath": "/llm/provider-endpoints/:id/health",
       "validators": [],
@@ -2128,27 +1906,27 @@
         "c.req.param(\"id\")"
       ],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 180,
+      "line": 150,
       "method": "GET",
       "relativePath": "/llm/codex/status",
       "validators": [],
       "inputAccess": [],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 161,
+      "line": 131,
       "method": "PUT",
       "relativePath": "/llm",
       "validators": [
@@ -2159,40 +1937,40 @@
         "c.req.valid(\"json\")"
       ],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 151,
+      "line": 121,
       "method": "GET",
       "relativePath": "/llm",
       "validators": [],
       "inputAccess": [],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 110,
+      "line": 80,
       "method": "POST",
       "relativePath": "/runtime/isolation/auto-configure",
       "validators": [],
       "inputAccess": [],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 99,
+      "line": 69,
       "method": "POST",
       "relativePath": "/runtime/dast-auth-key/generate",
       "validators": [
@@ -2203,14 +1981,14 @@
         "c.req.valid(\"json\")"
       ],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 94,
+      "line": 64,
       "method": "PUT",
       "relativePath": "/runtime",
       "validators": [
@@ -2221,438 +1999,21 @@
         "c.req.valid(\"json\")"
       ],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },
     {
       "file": "api/routes/settings.route.ts",
-      "line": 90,
+      "line": 60,
       "method": "GET",
       "relativePath": "/runtime",
       "validators": [],
       "inputAccess": [],
       "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
+      "boundaryReview": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
       "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/settings.route.ts",
-      "line": 74,
-      "method": "PUT",
-      "relativePath": "/system-context",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", UpdateSystemContextSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/settings.route.ts",
-      "line": 66,
-      "method": "GET",
-      "relativePath": "/system-context",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/settings.route.ts",
-      "boundaryReview": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 453,
-      "method": "GET",
-      "relativePath": "/diff/*",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", diffQuerySchema",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 444,
-      "method": "GET",
-      "relativePath": "/history/*",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 418,
-      "method": "DELETE",
-      "relativePath": "/pages/*",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 333,
-      "method": "PUT",
-      "relativePath": "/pages/*",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", updatePageSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 279,
-      "method": "POST",
-      "relativePath": "/pages",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", writePageSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 267,
-      "method": "GET",
-      "relativePath": "/pages/*",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 253,
-      "method": "GET",
-      "relativePath": "/pages/*/raw",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 217,
-      "method": "DELETE",
-      "relativePath": "/folders/*",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 175,
-      "method": "PUT",
-      "relativePath": "/folders/*",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", writeFolderSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 152,
-      "method": "POST",
-      "relativePath": "/folders",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", writeFolderSchema",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 147,
-      "method": "GET",
-      "relativePath": "/folders",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 136,
-      "method": "POST",
-      "relativePath": "/reindex",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 108,
-      "method": "GET",
-      "relativePath": "/search",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", searchQuerySchema",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 91,
-      "method": "GET",
-      "relativePath": "/categories",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 83,
-      "method": "GET",
-      "relativePath": "/tree",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/sources.route.ts",
-      "line": 75,
-      "method": "GET",
-      "relativePath": "/health",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/sources.route.ts",
-      "boundaryReview": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-      "authorizationMarkers": [],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 396,
-      "method": "GET",
-      "relativePath": "/scans/:scanRunId/intelligence/agent-query",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", agentModeSchema",
-        "c.req.param(\"scanRunId\")",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertScanOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 383,
-      "method": "GET",
-      "relativePath": "/scans/:scanRunId/intelligence/export",
-      "validators": [],
-      "inputAccess": [
-        "c.req.param(\"scanRunId\")",
-        "c.req.query(\"generationId\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertScanOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 353,
-      "method": "POST",
-      "relativePath": "/projects/:projectId/intelligence/refresh",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"json\", refreshBodySchema",
-        "c.req.param(\"projectId\")",
-        "c.req.valid(\"json\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertProjectOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 323,
-      "method": "GET",
-      "relativePath": "/projects/:projectId/intelligence/ontology-handoff",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", ontologyHandoffQuerySchema",
-        "c.req.param(\"projectId\")",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertProjectOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 171,
-      "method": "GET",
-      "relativePath": "/projects/:projectId/intelligence/project-structure",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", projectStructureQuerySchema",
-        "c.req.param(\"projectId\")",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertProjectOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 149,
-      "method": "GET",
-      "relativePath": "/projects/:projectId/intelligence",
-      "validators": [
-        "zValidator"
-      ],
-      "inputAccess": [
-        "zValidator(\"query\", viewQuerySchema",
-        "c.req.param(\"projectId\")",
-        "c.req.valid(\"query\")"
-      ],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser",
-        "assertProjectOwner"
-      ],
-      "delegatedHandlers": [],
-      "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
-    },
-    {
-      "file": "api/routes/static-intelligence.route.ts",
-      "line": 143,
-      "method": "GET",
-      "relativePath": "/projects/intelligence-summaries",
-      "validators": [],
-      "inputAccess": [],
-      "validationLocation": "api/routes/static-intelligence.route.ts",
-      "boundaryReview": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
-      "authorizationMarkers": [
-        "getAuthContextUser"
-      ],
       "delegatedHandlers": [],
       "review": "Markers are navigation aids, not proof of validation or authorization. Parent middleware and delegated services must also be reviewed."
     },

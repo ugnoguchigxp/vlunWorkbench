@@ -10,7 +10,10 @@ import { authorizeConfiguredProjectPath, withProjectPathRoots } from "./configur
 
 describe("configured project authority", () => {
 	let root: string;
-	beforeEach(async () => { root = await fs.mkdtemp(path.join(os.tmpdir(), "configured-roots-")); });
+	beforeEach(async () => {
+		// Projects list filters transient repositories under /tmp on Linux.
+		root = await fs.mkdtemp(path.join(os.homedir(), ".vwb-configured-roots-"));
+	});
 	afterEach(async () => { await fs.rm(root, { recursive: true, force: true }); });
 	it("keeps concurrent request and MCP root policies isolated", async () => {
 		const result = await Promise.allSettled([

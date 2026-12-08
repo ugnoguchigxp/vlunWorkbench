@@ -5,7 +5,7 @@
     reviews them monthly and removes an override once every direct consumer naturally resolves to
     the same or a newer patched version.
   </p>
-  <p>Owner: vulnWorkbench maintainers Next review: 2026-10-06 Maximum review interval: 31 days</p>
+  <p>Owner: vulnWorkbench maintainers Next review: 2027-01-07 Maximum review interval: 31 days</p>
   <table>
     <caption>
       Dependency override policy
@@ -20,76 +20,32 @@
     <tbody>
       <tr>
         <td><code>@hono/node-server</code></td>
-        <td><code>2.0.10</code></td>
-        <td>Keep the transitive Hono adapter on the audited release.</td>
-      </tr>
-      <tr>
-        <td><code>brace-expansion</code></td>
-        <td><code>5.0.9</code></td>
-        <td>Exclude vulnerable transitive range used by build tooling.</td>
+        <td><code>2.1.6</code></td>
+        <td>
+          The Vite adapter's dependency range stays on 1.x. Use the patched 2.x release already
+          supported by the existing override.
+        </td>
       </tr>
       <tr>
         <td><code>esbuild</code></td>
         <td><code>0.28.1</code></td>
-        <td>Lock the build service to the audited Vite-compatible release.</td>
-      </tr>
-      <tr>
-        <td><code>fast-uri</code></td>
-        <td><code>3.1.6</code></td>
-        <td>Exclude vulnerable JSON-schema resolver versions.</td>
-      </tr>
-      <tr>
-        <td><code>hono</code></td>
-        <td><code>4.13.5</code></td>
-        <td>Keep all direct and transitive Hono copies on one audited version.</td>
-      </tr>
-      <tr>
-        <td><code>minimatch</code></td>
-        <td><code>10.2.5</code></td>
-        <td>Keep transitive glob consumers on the audited release.</td>
-      </tr>
-      <tr>
-        <td><code>nanoid</code></td>
-        <td><code>3.3.18</code></td>
         <td>
-          Exclude versions affected by GHSA-2v37-7h3g-55p8 while keeping PostCSS on its compatible
-          Nano ID 3.x range.
+          Older build-tool dependencies still resolve to 0.18.x and 0.25.x without the override.
         </td>
       </tr>
       <tr>
-        <td><code>picomatch</code></td>
-        <td><code>4.0.4</code></td>
-        <td>Exclude vulnerable glob-matching versions in tooling.</td>
+        <td><code>glob</code></td>
+        <td><code>14.0.6</code></td>
+        <td>
+          The HTML validator depends on glob 13.x. Keep its resolution on the patched 14.x version.
+        </td>
       </tr>
       <tr>
-        <td><code>postcss</code></td>
-        <td><code>8.5.23</code></td>
-        <td>Keep Tailwind/Vite consumers on one audited parser release.</td>
-      </tr>
-      <tr>
-        <td><code>rollup</code></td>
-        <td><code>4.62.0</code></td>
-        <td>Lock the production bundler to the audited release.</td>
-      </tr>
-      <tr>
-        <td><code>undici</code></td>
-        <td><code>7.29.0</code></td>
-        <td>Use the audited HTTP transport used by the pinned-address LLM boundary.</td>
-      </tr>
-      <tr>
-        <td><code>js-yaml</code></td>
-        <td><code>3.15.2</code></td>
-        <td>Exclude vulnerable YAML parser versions used by gray-matter.</td>
-      </tr>
-      <tr>
-        <td><code>vite</code></td>
-        <td><code>8.0.16</code></td>
-        <td>Keep direct and transitive Vite copies aligned.</td>
-      </tr>
-      <tr>
-        <td><code>ws</code></td>
-        <td><code>8.21.0</code></td>
-        <td>Exclude vulnerable WebSocket transitive versions.</td>
+        <td><code>minimatch</code></td>
+        <td><code>11.0.8</code></td>
+        <td>
+          The Vite adapter's dependency range stays on 9.x. Keep glob tooling on a patched version.
+        </td>
       </tr>
       <tr>
         <td><code>lodash</code></td>
@@ -102,14 +58,11 @@
         <td>Keep the Chevrotain parser dependencies on the patched release.</td>
       </tr>
       <tr>
-        <td><code>qs</code></td>
-        <td><code>6.16.0</code></td>
-        <td>Exclude the denial-of-service advisory affecting the previous transitive release.</td>
-      </tr>
-      <tr>
         <td><code>smol-toml</code></td>
-        <td><code>1.7.1</code></td>
-        <td>Fix malformed TOML denial of service (GHSA-7w5x-hrqm-74c2).</td>
+        <td><code>1.9.0</code></td>
+        <td>
+          Keep s11tnext-cli's exact 1.7.0 dependency on the patched release for GHSA-r4xh-jqrq-34v2.
+        </td>
       </tr>
     </tbody>
   </table>
@@ -117,6 +70,16 @@
     <code>bun run check:audit</code> blocks moderate, high, and critical advisories. An
     exception requires an advisory identifier, non-applicability evidence, owner, and expiry date in
     this file; there are currently no exceptions.
+  </p>
+  <p>
+    The 2026-12-08 review updated the affected direct dependencies, refreshed patched transitive
+    versions, and checked both the existing lockfile resolution and a fresh resolution with
+    redundant overrides removed. The seven retained overrides cover dependency ranges that still
+    resolve below the reviewed versions.
+    <a href="https://github.com/advisories/GHSA-qv5m-9pm6-hqp3">Hono adapter advisory</a>
+    <a href="https://github.com/advisories/GHSA-c6wh-w8c3-cv3g">glob advisory</a>
+    <a href="https://github.com/advisories/GHSA-c859-jr93-m5j4">minimatch advisory</a>
+    <a href="https://github.com/advisories/GHSA-r4xh-jqrq-34v2">smol-toml advisory</a>
   </p>
   <p>
     2026-09-13: Updated Hono, js-yaml and smol-toml after checking the npm advisory bulk response.

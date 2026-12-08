@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
 	codeStructureFileTagSchema,
 	codeStructureModuleKindSchema,
-} from "./static-intelligence-code-structure.schema";
+} from "./code-structure.schema";
 
 const hashSchema = z.string().regex(/^[a-f0-9]{64}$/);
 

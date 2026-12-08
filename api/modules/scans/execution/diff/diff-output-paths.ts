@@ -1,5 +1,7 @@
 import path from "node:path";
 
+export const EXTERNAL_SCANNER_PATH_PREFIX = "__external__/";
+
 const PATH_KEYS = new Set([
 	"path",
 	"file",
@@ -105,7 +107,7 @@ function normalizeScannerRelativePath(value: string): string {
 function externalPath(value: string): string {
 	const basename =
 		path.posix.basename(value) || path.win32.basename(value) || "unknown";
-	return `__external__/${basename === "." || basename === ".." ? "unknown" : basename}`;
+	return `${EXTERNAL_SCANNER_PATH_PREFIX}${basename === "." || basename === ".." ? "unknown" : basename}`;
 }
 
 function isInsideRelativePath(relative: string): boolean {

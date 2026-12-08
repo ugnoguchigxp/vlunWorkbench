@@ -137,6 +137,7 @@ describe("scan preflight display", () => {
 		const message = formatScanPreflightFailure(result!);
 		expect(message).toContain("スキャンを開始できませんでした");
 		expect(message).toContain("脆弱性データが見つかりません");
+		expect(message).toContain("対象スキャナー osv");
 		expect(message).toContain("スキャナーデータを準備または更新");
 		expect(message).toContain("scanner_data_missing");
 		expect(message).not.toContain("expected digest");

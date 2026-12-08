@@ -6,8 +6,8 @@ import type {
 	ExtractedEndpoint,
 	SourceInput,
 } from "../threat-models/endpoint-extractors/types";
-import type { ProjectInventoryEntry } from "../static-intelligence/project-structure/inventory";
-import type { AnalyzerOutput } from "../static-intelligence/project-structure/analyzers/types";
+import type { ProjectInventoryEntry } from "./project-structure/inventory";
+import type { AnalyzerOutput } from "./project-structure/analyzers/types";
 
 export type PluginInventoryEntry = {
 	path: string;

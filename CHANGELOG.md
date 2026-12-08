@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Scanner workflow
+
+- Open Scans after sign-in. Projects shows registered paths and recent scans.
+- Use Source Assurance by default for full repository scans and Change Gate for Git diff scans.
+- Retire Project Intelligence, Ontology Handoff, the Static Intelligence CLI and MCP server, and the generic Chat, Knowledge, and Search surfaces.
+- Migration 0041 retires confirmed structure-only preparation runs and keeps ordinary scan records and report contents. See the [upgrade instructions](README.md#upgrading-an-existing-installation).
+
 ### Security
 
 - Upgrade Bun from 1.3.14 to 1.4.4 across CI, container runtimes, runtime

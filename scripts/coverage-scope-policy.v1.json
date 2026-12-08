@@ -1,7 +1,6 @@
 {
 	"version": 1,
 	"selectedWebPatterns": [
-		"web/src/agentic-markdown.ts",
 		"web/src/domains/projects/*.ts",
 		"web/src/domains/scans/*.ts",
 		"web/src/domains/scans/coverage/*.ts",
@@ -92,12 +91,6 @@
 		}
 	],
 	"e2eOnly": [
-		{
-			"path": "web/src/domains/projects/use-intelligence-structure-data.ts",
-			"testId": "E2E-PROJECT-INTELLIGENCE-STRUCTURE",
-			"spec": "tests/e2e/project-intelligence.spec.ts",
-			"title": "構造中心の4画面をURLと同期し、generationを再取得しない"
-		},
 		{
 			"path": "web/src/domains/scans/scans-controller-view-model.ts",
 			"testId": "E2E-SCAN-RESULT-VIEW-MODEL",

@@ -1,0 +1,364 @@
+<article lang="ja" data-spec-role="active-plan">
+  <h1 id="security-scanner-focus-implementation-plan">
+    オントロジー連携の廃止とスキャン機能への集約 実装計画書
+  </h1>
+  <p>2026年12月7日作成。基準コミットは <code>fc1ec312cca44a4113d3b6b8a78603e757b69764</code>。</p>
+  <p>
+    vulnWorkbenchの製品導線を、管理下のリポジトリや既存のビルド成果物を検査し、検出結果と検査範囲を証跡付きで確認する作業に絞る。
+    独立したプロジェクト探索、オントロジーへの受け渡し、汎用のチャットと知識検索を外し、標準アプリをスキャン用の構成に一本化する。
+  </p>
+  <p>
+    製品の入口と標準配布の構成は、本計画をPhase 56 Slice 56.3の実装方針とする。 Slice
+    56.11のうち、構造解析の共通処理の移設と廃止機能に関するテストも本計画で扱う。
+    能力判定とリリース承認はPhase 56の基準に従う。
+    <a href="./phase-56-capability-product-completion-plan.html">Phase 56</a>
+  </p>
+  <p>
+    構造探索のパイロットとオントロジーの機能拡張は実装対象から外し、計画と判定を履歴資料として保存する。
+    <a href="../project-intelligence-rollout-decision-2026-08-09.html">パイロット判定</a>
+    <a href="../../templates/ontology-planning/index.html">オントロジーの計画資料</a>
+  </p>
+
+  <h2 id="product-scope">1. 完成時の製品範囲</h2>
+  <table>
+    <caption>
+      今回の実装で扱う機能
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">対象</th>
+        <th scope="col">完成時の状態</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">スキャン</th>
+        <td>
+          Projectsで対象を登録し、Scansで全体またはGit差分を選び、実行前チェックから結果まで進める。
+          標準の案内はソース、依存関係、機密情報、設定、既存成果物の検査を中心とする。
+          プロファイルの既定値、結果ポリシー、既存CLIの互換IDは現行のカタログを使う。
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">結果・証跡</th>
+        <td>
+          検出結果、根拠、検査範囲、過去との差分を確認でき、検出結果のダウンロードと基本レポートを使える。
+          実行成功、未実行、対象外、失敗を表示する。LLM未設定でも基本レポートを生成でき、検出結果のレビューだけを任意で利用できる。
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">Project Intelligence</th>
+        <td>
+          構造探索画面、Ontology Handoff、構造カタログ・意味検索・プロジェクト探索のAPI、CLI、MCPと
+          そのデータ生成ワーカーを廃止する。スキャンが使うファイル一覧と技術判定は共通処理として利用する。
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">汎用チャット・知識検索</th>
+        <td>
+          Chat、Knowledge、Searchの画面、専用API、汎用検索とインデックス作成の起動構成を標準アプリから外す。
+          検出レビューで使うLLMの接続設定と、保存済み結果を使うレポート処理はスキャン側に据える。
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">既存の検査契約</th>
+        <td>
+          認証、所有者による分離、対象パスの制約、実行前チェック、SQLite
+          Writerの書き込み境界を維持する。 NightWorkersのスキャン結果連携とSecurity
+          Intelligenceの有効化条件、認可、既存の結果契約を維持する。
+          実行時検査の対応範囲と利用条件は、既存プロファイルの定義に従う。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="baseline">2. 着手時に使う基準</h2>
+  <ul>
+    <li>
+      基準コミットの<code>verify:strict</code>は、2026年10月6日が期限だった依存関係の固定設定のレビューで停止した。
+      別工程のカバレッジ計測でもGit差分スキャン、CLI、SQLite
+      Writerなどのテストが失敗し、実スキャナーのE2Eはスキップされた。
+      <a href="https://github.com/ugnoguchigxp/vlunWorkbench/actions/runs/40248493203"
+        >CIの実行記録</a
+      >
+    </li>
+    <li>
+      9月6日のLinux測定では固定OWASP Benchmarkで再現率100%、適合率92.9%だった。
+      後続の外部Java評価ではラベル付けした脆弱箇所2件が未検出だった。
+      標準プロファイルの説明には、対象コミット、測定データ、実行した検査、既知の未検出を記録する。
+      <a href="../../evidence/capability-baseline-2026-09-06.json">Linuxの基準測定</a>
+      <a href="../../evidence/java-external-2026-09-13.json">外部Java評価</a>
+    </li>
+    <li>
+      <code>web/src/domains/projects/projects-domain.tsx</code>は一覧と詳細の読込みにIntelligence APIを使う。
+      <code>api/modules/project-capabilities/plugin-detector.ts</code>は
+      <code>static-intelligence/project-structure/inventory</code>を実際のスキャン準備でも使う。
+      UIと検査処理の両方を切り替えてから、Intelligence側を削除する。
+    </li>
+  </ul>
+
+  <h3 id="local-verification-record">2.1 2026年12月8日のローカル検証</h3>
+  <ul>
+    <li>
+      依存監査のブロック対象は76件から0件になった。Git差分、静的CLI、Writerの同時起動、許可ルートのテストは既存の期待値で合格した。
+    </li>
+    <li>
+      macOS arm64とBun
+      1.4.4で、全体スキャンの検出あり・なし、Git差分、必須ツール不足、任意ツール失敗の5ケースを比較した。
+      Gitleaksは実バイナリを使い、OSVとTrivyは固定応答を使った。検出ID、重大度、検査実行状態、結果判定、レポートの主要見出しが削除前後で一致した。
+      <a href="../../evidence/static-scan-before-refinement-2026-12-08.json">削除前の比較記録</a>
+    </li>
+    <li>
+      使い捨ての新規DBと、v1.0.0および実装基準版のDBを使って、履歴・証跡・レポート、旧構造解析の除外、Writerバックアップからの復元を確認した。
+    </li>
+    <li>
+      ブラウザ結合試験9件が合格した。全体スキャンとGit差分を開始してレポートを取得し、旧リンクからの転送、廃止APIの404、ログイン後の直接リンク復帰を確認した。
+    </li>
+    <li>
+      外部Java評価をSemgrep
+      1.168.0で再測定した。陽性2件をどちらも検出できず、再現率は0だった。検出が0件のため適合率は算出できなかった。
+    </li>
+    <li>
+      厳格検証全体と、同一コミットのLinux実スキャナーCIの合格証跡は未取得。Phase
+      56のリリース条件は未達。
+    </li>
+  </ul>
+
+  <h2 id="implementation-sequence">3. 実装順序</h2>
+  <p>
+    3.1で比較基準を確定し、3.2と3.3を独立した差分で検証する。
+    3.4の廃止と3.5のDB変更は同じ配布版に入れ、切替前に両方を検証する。
+  </p>
+
+  <h3 id="restore-baseline">3.1 CIを復旧し、削除前の比較結果を保存する</h3>
+  <ul>
+    <li>
+      依存関係の固定設定ごとに必要性を再確認し、理由と次の見直し日を更新する。
+      既存CIで失敗したテストを個別に確認し、実装または実行環境の原因を修正する。テストの期待値と合格基準を維持する。
+      <a href="../dependency-overrides.html">依存関係の固定設定</a>
+    </li>
+    <li>
+      復旧コミットで厳格検証と既存の実スキャナー検証を通し、同一コミットのCI結果を保存する。
+      既存の固定フィクスチャで全体とGit差分を検査し、対象リビジョンと差分範囲、プロファイル、実行環境、
+      スキャナーの版、ルールとDBのハッシュを記録する。比較項目は4章の通し試験に従う。
+    </li>
+    <li>
+      完了で検出0件、完了で検出あり、必須ツール不足で実行前に停止、一部の検査が失敗したケースを比較用に保存する。
+      これらの期待結果を、残す機能の回帰判定に使う。
+    </li>
+  </ul>
+
+  <h3 id="scanner-entry">3.2 画面を既存のスキャンAPIへ接続する</h3>
+  <ul>
+    <li>
+      <code>web/src/router.tsx</code
+      >と<code>web/src/app-header.tsx</code>を更新し、トップページ、
+      ロゴ、ログイン後の既定をScansにそろえる。
+      登録済みプロジェクトがある状態で、ログイン直後からスキャン開始の操作へ2操作以内で到達できることを確かめる。
+      認証後も既存のプロジェクト・スキャンへの直接リンクを開けることを確認する。
+    </li>
+    <li>
+      Projects一覧は<code>fetchProjects</code>で取得した登録情報とパスの状態を表示し、
+      Intelligence由来の指標を一覧から外す。選択したプロジェクトの詳細で
+      <code>fetchProject</code
+      >と<code>fetchScans</code>を使い、最新検査への導線と履歴を表示する。
+      進捗と検出結果はScansの既存APIを使う。
+      検査履歴がない場合の案内、取得失敗時の表示、プロジェクト切替後の応答の取違えを確認する。
+    </li>
+    <li>
+      初回の全体スキャンは<code>source-assurance</code>、Git差分は<code>change-gate</code>を
+      既存APIの既定値から表示する。実行前チェックに足りないツールと設定を表示し、日英READMEの手順を実画面と一致させる。
+      SASTの事前条件は実行前チェック、実際に検査できた範囲は保存済みの検査結果から表示する。
+    </li>
+  </ul>
+
+  <h3 id="extract-shared">3.3 スキャンで使う共通処理を切り出す</h3>
+  <ul>
+    <li>
+      <code>api/modules/project-capabilities</code
+      >を起点に、スキャンから参照するファイル一覧、必要な型と解析処理、
+      <code>api/plugins/builtin</code
+      >の参照を確認する。ファイル一覧と検査で共用する解析処理を
+      <code>api/modules/project-capabilities</code>の下へ移し、既存の呼び出し元を付け替える。
+    </li>
+    <li>
+      既存の対象ファイルの選択、除外、読み取り上限、シンボリックリンクの扱いと技術プラグインの判定を維持する。
+      全体・差分の実行前チェックと対象選択を比較する。
+      移設に合わせて<code>test:technology-plugins</code>などに記載されたテストのパスを更新し、
+      共通処理と残す組込みプラグインを単独で検証する。
+    </li>
+  </ul>
+
+  <h3 id="retire-surfaces">3.4 連携と汎用機能の入口・実行構成を撤去する</h3>
+  <ul>
+    <li>
+      廃止するHTTP・CLI・MCPの入口の利用先と、利用中の設定を移行または廃止する手順を記録する。
+      利用が確認できた入口は移行先または提供終了が決まってから廃止する。
+      <code>/api/integrations/nightworkers/v1</code>と<code>/api/integrations/nightworkers/security-intelligence/v1</code>
+      は現行の有効化条件で回帰確認する。
+      <a href="../nightworkers-static-intelligence-mcp.html">探索用のMCP契約</a>
+      <a href="../nightworkers-security-scan-provider-runbook.html">スキャン連携の運用契約</a>
+    </li>
+    <li>
+      <code>api/routes/static-intelligence.route.ts</code>の登録、ProjectsのIntelligence画面と取得処理、
+      Handoffと探索向けの共有型、<code>intelligence:*</code>と<code>mcp:static-intelligence</code>、
+      専用ワーカーと<code>STATIC_INTELLIGENCE_*</code>設定を撤去する。
+      既存の<code>/projects/$projectId/intelligence</code>リンクは対象プロジェクトの詳細へ案内する。
+      認証済み利用者からの廃止APIへの要求は404とする。
+      <code>/api/projects/intelligence-summaries</code
+      >がプロジェクトID用ルートで解釈される点も結合試験に含める。
+    </li>
+    <li>
+      汎用のChat、Knowledge、SearchへのナビゲーションとAPI登録、検索・知識インデックスの起動を
+      <code>api/app/hono-routes.ts</code
+      >と<code>api/app/hono-runtime.ts</code>から切り離す。
+      起動時に行うWikiのBlob同期と汎用検索の初期化も撤去範囲に含め、<code>AppRuntime</code>と
+      起動時の構成確認を更新する。旧設定が残った場合も、検索や同期の外部通信を開始しないことを検証する。
+      旧<code>/chat</code>、<code>/knowledge</code>、<code>/search</code>のリンクはScansへ案内する。
+      スキャンに必要なLLMルーターや保存済み証跡へのアクセスは現行の処理を使う。
+    </li>
+    <li>
+      日英READMEとリリース説明に廃止した入口と移行方法を記載する。
+      コマンド一覧、環境変数リファレンス、ルートのレビュー台帳と生成物を更新し、
+      <code>env:reference</code
+      >と<code>routes:inventory</code>の<code>--check</code>で確認する。
+      ルート台帳はソースを走査するため、実際に登録したHTTPルートは結合試験で確認する。
+      <code>scripts/test-files.ts</code
+      >の対象と、配布版から廃止した機能を測る性能項目を更新し、
+      残すスキャン機能には既存のテストと性能基準を適用する。
+    </li>
+  </ul>
+
+  <h3 id="migrate-existing-data">3.5 既存のSQLiteと証跡を移行する</h3>
+  <ul>
+    <li>
+      準備機能が作った<code>static-intelligence-structure-v1</code>の実行行は、
+      プロファイルと<code>source</code>が<code>static-intelligence-prepare</code>のメタデータで識別する。
+      行を保管し、検査履歴、集計、ID指定の検査結果とレポート生成の対象から外す。
+      実スキャンに派生データが付いている場合も、元の検査履歴、検出・レビュー、レポート、証跡のIDと参照を維持する。
+    </li>
+    <li>
+      旧Web、CLI、MCP、連携側の新規受付を止め、検査とレポートを含む実行中ジョブの終了と旧ワーカーの停止を確認する。
+      Writer経由のSQLiteバックアップと、同じ時点の証跡ファイルを対で保存する。
+      LLM設定を暗号化して使っている場合は対応する鍵を別に保護する。
+      <a href="../production-runbook.html">バックアップと復元の運用手順</a>
+    </li>
+    <li>
+      適用済みのSQLを保持し、新規マイグレーションを追加する。移行時に残った構造解析専用runが
+      <code>queued</code
+      >または<code>running</code>の場合は、対応する旧ワーカーの停止と処理の由来を確認したうえで
+      <code>cancelled</code>へ移す。由来が不明な実行行は切替の前に確認する。
+      <code>scan_runs</code
+      >と<code>projects</code>の削除ガードでは、
+      <code>static_intelligence_prepare_jobs</code>に対するアプリ側の照会と、
+      <code>drizzle/0036_scan_delete_active_work_guard.sql</code>が作ったトリガーを一緒に見直す。
+      実行中のスキャン、レポートなどを守るガードは維持する。
+    </li>
+    <li>
+      旧派生テーブルの定義とデータは保管する。
+      <code>scan_artifacts</code
+      >の<code>code_structure_snapshot</code>、<code>project_structure_snapshot</code>、
+      <code>static_intelligence_export</code
+      >は、スキャン共通の証跡一覧、ID指定ダウンロード、レポートの再生成でも提供を終了する。
+      保存済みレポートは作成時の内容を維持する。
+      通常のスキャン証跡の参照・ダウンロードと、明示的な履歴削除に伴うファイル整理は維持する。
+      物理消去はバックアップの保持方針に沿った別の移行で扱う。
+    </li>
+    <li>
+      新規DB、直前の対応版と実装基準コミットの旧DBコピーからの更新、更新前のバックアップからの復元を試す。
+      外部キー、通常のスキャン証跡のハッシュ、適用済みマイグレーションのチェックサムを確認する。
+      既存SQLでSQLite拡張が必要な場合は、新規作成と更新を通せる構成を維持する。
+    </li>
+    <li>
+      旧アプリとワーカーの停止後にDBを更新し、更新が完了してから新アプリを起動する。
+      切替直後は新規のスキャン受付を開く前に履歴と証跡の閲覧を確認する。
+      ここで失敗した場合は旧版のアプリと設定、移行前のSQLite・証跡へ戻す。
+      受付再開後に不具合が出た場合は再度受付を閉じ、新規履歴を退避してから復旧方法を決める。
+    </li>
+  </ul>
+
+  <h2 id="verification">4. 検証の順序と合格条件</h2>
+  <table>
+    <caption>
+      部分、結合、通しの検証
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">段階</th>
+        <th scope="col">確認すること</th>
+        <th scope="col">既存の入口</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">部分</th>
+        <td>
+          技術判定、全体・差分のプロファイル解決、結果の正規化、検査範囲とレポート生成が基準と一致する。
+          実スキャンと旧構造解析専用runを識別できる。
+        </td>
+        <td>
+          <code>bun run typecheck</code
+          >、<code>bun run test:scan-profile-catalog</code>、対象モジュールの既存テスト
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">結合</th>
+        <td>
+          Projectsの一覧・詳細・履歴が既存のプロジェクト・スキャンAPIだけで表示される。
+          認証、所有者制御、既存CLIの結果形式と終了コードが基準時の挙動と一致する。
+          初期設定と旧設定の両方で、起動構成とHTTPの応答が廃止後の公開範囲に一致する。
+          Intelligenceで処理した実スキャンと構造解析専用runの両方を含む旧DBを使い、
+          検査履歴、集計、ID指定の検査結果、証跡一覧、ID指定ダウンロード、基本レポート再生成を確認する。
+          検出レビューが設定済みのときの応答と、LLM未設定・応答失敗時の基本レポートを確認する。
+          廃止ジョブだけが残る場合はユーザーによる削除が進み、実行中のスキャンがある場合はアプリとDBの両方が拒否する。
+        </td>
+        <td>
+          Projects、スキャン、削除ガード、Writerの既存テストと旧版DBからの移行試験。
+          <code>bun run backup:drill</code>でバックアップと証跡の復元も確認する。
+        </td>
+      </tr>
+      <tr>
+        <th scope="row">通し</th>
+        <td>
+          新規セットアップと旧版からの移行後に、登録、実行前チェック、全体・差分の検査、証跡閲覧、レポート出力を確認する。
+          3.1で保存した入力と実行条件で、検出の識別子・重大度・根拠、検査範囲と未実行理由、CLIの判定と終了コード、
+          基本レポートの要点を照合する。時刻・実行ID・一時パスなどを正規化し、廃止した派生表示の差は変更一覧に明記する。
+          検査完了時の検出あり・0件、実行前の停止、一部失敗がそれぞれの実行状況で表示されることを確認する。
+        </td>
+        <td>
+          <code>bun run verify:strict</code
+          >、既存のブラウザE2E、同一コミットの実スキャナーCI
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    比較にはバージョンを固定した既存フィクスチャを使う。検出能力の裏付けには、同じ対象を繰り返す回帰確認に加え、
+    独立したラベル付きデータで検出漏れと誤検知を測る。
+    着手時に対象と既存の合格基準を確定し、測定したコミット、環境、スキャナーの版、実行結果、証跡への参照を記録する。
+    データ未取得やツール失敗は未測定として残し、リリースの合否はPhase 56の証跡基準に従う。
+  </p>
+  <p>
+    ローカルのサーバー起動・停止が必要な検証と切替は、ユーザーによる操作またはその操作の明示的な許可を前提とする。
+    同じ目的で3回試した場合、または新しい根拠がないまま失敗が続く場合は、原因と次の確認方法を見直して報告する。
+  </p>
+
+  <h2 id="definition-of-done">5. 完了判定</h2>
+  <ul>
+    <li>
+      ProjectsとScansが標準の入口になり、ユーザーがLLM設定なしで実行前チェックからレポートまで進める。
+    </li>
+    <li>
+      配布版の画面、API、CLI、MCP、起動プロセスからオントロジー連携と汎用探索の対象機能が外れている。
+    </li>
+    <li>
+      既存の検出結果、検査範囲、履歴、証跡、CLIの結果契約が基準と一致する。旧DBの移行と復元を使い捨てコピーで確認済みである。
+    </li>
+    <li>
+      現行コミットのCIに厳格検証と実スキャナーE2Eの合格記録があり、製品のサポート範囲と既知の検出漏れが測定証跡に対応している。
+    </li>
+    <li>
+      廃止対象と共有処理の依存、差分全体、<code>bun run docs:check</code>、<code>git diff --check</code>を確認済みである。
+    </li>
+  </ul>
+</article>

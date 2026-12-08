@@ -20,7 +20,6 @@
 			"writer_concurrency_64": 0.5,
 			"scan_process_admission": 25,
 			"finding_10k_pagination": 1,
-			"static_intelligence_current_read": 0.5,
 			"diagnostic_fixture_admission": 0.5
 		}
 	},
@@ -33,7 +32,6 @@
 		"writer_concurrency_64": { "maximumP95Ms": 150 },
 		"scan_process_admission": { "maximumP95Ms": 300 },
 		"finding_10k_pagination": { "maximumP95Ms": 20 },
-		"static_intelligence_current_read": { "maximumP95Ms": 10 },
 		"diagnostic_fixture_admission": { "maximumP95Ms": 50 }
 	}
 }

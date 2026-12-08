@@ -61,10 +61,6 @@ const createApp = (role: "admin" | "member") => {
 		"/settings",
 		createSettingsRoute({
 			settingsRepository: {
-				getSystemContextForUser: vi.fn().mockResolvedValue({
-					systemContext: "member-owned context",
-					updatedAt: new Date("2026-01-01T00:00:00.000Z"),
-				}),
 				getRuntimeSettings: vi.fn().mockResolvedValue({
 					scanExecutionMode: "host",
 					allowHostScannerExecution: true,
@@ -100,11 +96,11 @@ const createApp = (role: "admin" | "member") => {
 };
 
 describe("Settings route authorization", () => {
-	it("keeps user-scoped system context available to members", async () => {
+	it("returns 404 for the retired system context", async () => {
 		const response = await createApp("member").request(
 			"/settings/system-context",
 		);
-		expect(response.status).toBe(200);
+		expect(response.status).toBe(404);
 	});
 
 	it("denies global LLM settings to members", async () => {

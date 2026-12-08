@@ -198,7 +198,7 @@ export class LlmSettingsRepository {
 				endpoint: "",
 				apiVersion: "",
 				region: "",
-				models: [this.env.openAiAgenticSearchModel],
+				models: [this.env.azureOpenAiDeployment],
 				modelDisplayNames: {},
 				modelCapabilities: {},
 			});

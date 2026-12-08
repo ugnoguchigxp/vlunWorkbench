@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "scope": "Local static scanner orchestration with disposable Git and in-memory SQLite fixtures",
+  "scanners": {
+    "gitleaks": {
+      "version": "8.30.1",
+      "rulesSha256": "2f875616bfbee90514cf37dad09da149e61e1b74bad0b002158a20e5d8f4bd46"
+    },
+    "osv": {
+      "fixtureOutputSha256": "5021e624e752b001ce3e3846e8f158ed4aeb93a4c9a72fdb35a0c5b14a0eea84",
+      "databaseUsed": false
+    },
+    "trivy": {
+      "fixtureOutputSha256": "c6010ff7b96923d4192987023631a7c71e08524d3a5b9c4fc9727c5416fb34b7",
+      "databaseUsed": false
+    }
+  },
+  "environment": {
+    "platform": "darwin",
+    "architecture": "arm64",
+    "bun": "1.4.4"
+  },
+  "application": {
+    "baseCommit": "fc1ec312cca44a4113d3b6b8a78603e757b69764",
+    "worktreeModified": true
+  },
+  "lockfileSha256": "31526b02b16460966354f5b9c40e7c83ced113cf3fad7f812a687b4264ff741e",
+  "samples": [
+    {
+      "id": "full-clean",
+      "target": {
+        "kind": "full",
+        "revision": "256950830072c2e2f5b45b8b4bfb220fb2b538a4",
+        "inputSha256": "b88d20e1f6153e801a93930d2422ab023a6a0379a76cae00c04ce3ce99fb9893",
+        "changed": []
+      },
+      "profile": "baseline",
+      "preflight": {
+        "status": "ready",
+        "blockers": []
+      },
+      "status": "completed",
+      "outcome": "completed",
+      "cliExitCode": 0,
+      "tools": [
+        {
+          "id": "gitleaks",
+          "status": "completed",
+          "reason": null,
+          "findings": 0
+        },
+        {
+          "id": "osv",
+          "status": "completed",
+          "reason": null,
+          "findings": 0
+        }
+      ],
+      "coverage": [
+        {
+          "stepId": "gitleaks",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        },
+        {
+          "stepId": "osv",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        }
+      ],
+      "findings": [],
+      "report": {
+        "headingsSha256": "d5d987d76b562f9144ccf76857509eefde14bfd5230515ff7a6d3d84bf07c9fd",
+        "hasCoverage": true,
+        "hasToolSummary": true
+      }
+    },
+    {
+      "id": "full-finding",
+      "target": {
+        "kind": "full",
+        "revision": "d7bdbf0689b279d13fad0b6d8b37cccd68c0d81f",
+        "inputSha256": "b91a491ea459c58fa67d98eaf868f8c46d486420b7ab8949a29e4fb89a875e9a",
+        "changed": []
+      },
+      "profile": "baseline",
+      "preflight": {
+        "status": "ready",
+        "blockers": []
+      },
+      "status": "completed",
+      "outcome": "completed",
+      "cliExitCode": 0,
+      "tools": [
+        {
+          "id": "gitleaks",
+          "status": "completed",
+          "reason": null,
+          "findings": 1
+        },
+        {
+          "id": "osv",
+          "status": "completed",
+          "reason": null,
+          "findings": 0
+        }
+      ],
+      "coverage": [
+        {
+          "stepId": "gitleaks",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        },
+        {
+          "stepId": "osv",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        }
+      ],
+      "findings": [
+        {
+          "fingerprint": "14f13fb26d9bc4316dd53b8b15de099fa76f9661fc7128e9112c44fc09759077",
+          "ruleId": "vwb-synthetic-baseline",
+          "severity": "high",
+          "location": {
+            "path": "input.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "startCol": 1,
+            "endCol": 23
+          }
+        }
+      ],
+      "report": {
+        "headingsSha256": "edb7da8353c99643be71982ada17dc7d30a8793662998bff373396c6848b6926",
+        "hasCoverage": true,
+        "hasToolSummary": true
+      }
+    },
+    {
+      "id": "diff-finding",
+      "target": {
+        "kind": "working_tree",
+        "revision": "256950830072c2e2f5b45b8b4bfb220fb2b538a4",
+        "inputSha256": "b91a491ea459c58fa67d98eaf868f8c46d486420b7ab8949a29e4fb89a875e9a",
+        "changed": [
+          "input.txt"
+        ]
+      },
+      "profile": "diff-source-baseline",
+      "preflight": {
+        "status": "ready",
+        "blockers": []
+      },
+      "status": "completed",
+      "outcome": "completed",
+      "cliExitCode": 0,
+      "tools": [
+        {
+          "id": "gitleaks",
+          "status": "completed",
+          "reason": null,
+          "findings": 1
+        },
+        {
+          "id": "osv",
+          "status": "skipped",
+          "reason": "no_dependency_manifest_changed",
+          "findings": 0
+        },
+        {
+          "id": "trivy",
+          "status": "completed",
+          "reason": null,
+          "findings": 0
+        }
+      ],
+      "coverage": [
+        {
+          "stepId": "gitleaks",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        },
+        {
+          "stepId": "osv",
+          "applicability": "not_applicable",
+          "execution": "not_executed",
+          "coverageEffect": "covered",
+          "reasonCodes": [
+            "no_dependency_manifest_changed"
+          ]
+        },
+        {
+          "stepId": "trivy",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        }
+      ],
+      "findings": [
+        {
+          "fingerprint": "14f13fb26d9bc4316dd53b8b15de099fa76f9661fc7128e9112c44fc09759077",
+          "ruleId": "vwb-synthetic-baseline",
+          "severity": "high",
+          "location": {
+            "path": "input.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "startCol": 1,
+            "endCol": 23
+          }
+        }
+      ],
+      "report": {
+        "headingsSha256": "354d75766019e51e12a76b89657de6c62452e64f22ab86bbfa75dcfd20e8a850",
+        "hasCoverage": true,
+        "hasToolSummary": true
+      }
+    },
+    {
+      "id": "required-tool-missing",
+      "target": {
+        "kind": "full",
+        "revision": "256950830072c2e2f5b45b8b4bfb220fb2b538a4",
+        "inputSha256": "b88d20e1f6153e801a93930d2422ab023a6a0379a76cae00c04ce3ce99fb9893",
+        "changed": []
+      },
+      "profile": "baseline",
+      "preflight": {
+        "status": "blocked",
+        "blockers": [
+          {
+            "id": "gitleaks:binary-version",
+            "reasonCode": "scanner_binary_unavailable"
+          }
+        ]
+      },
+      "status": "failed",
+      "outcome": "blocked",
+      "cliExitCode": 1,
+      "tools": [],
+      "coverage": [],
+      "findings": [],
+      "report": {
+        "headingsSha256": "d5d987d76b562f9144ccf76857509eefde14bfd5230515ff7a6d3d84bf07c9fd",
+        "hasCoverage": true,
+        "hasToolSummary": true
+      }
+    },
+    {
+      "id": "optional-tool-failed",
+      "target": {
+        "kind": "working_tree",
+        "revision": "256950830072c2e2f5b45b8b4bfb220fb2b538a4",
+        "inputSha256": "b91a491ea459c58fa67d98eaf868f8c46d486420b7ab8949a29e4fb89a875e9a",
+        "changed": [
+          "input.txt"
+        ]
+      },
+      "profile": "diff-source-baseline",
+      "preflight": {
+        "status": "ready",
+        "blockers": []
+      },
+      "status": "completed",
+      "outcome": "completed_with_warnings",
+      "cliExitCode": 0,
+      "tools": [
+        {
+          "id": "gitleaks",
+          "status": "completed",
+          "reason": null,
+          "findings": 1
+        },
+        {
+          "id": "osv",
+          "status": "skipped",
+          "reason": "no_dependency_manifest_changed",
+          "findings": 0
+        },
+        {
+          "id": "trivy",
+          "status": "failed",
+          "reason": "execution_failed",
+          "findings": 0
+        }
+      ],
+      "coverage": [
+        {
+          "stepId": "gitleaks",
+          "applicability": "applicable",
+          "execution": "completed",
+          "coverageEffect": "covered",
+          "reasonCodes": []
+        },
+        {
+          "stepId": "osv",
+          "applicability": "not_applicable",
+          "execution": "not_executed",
+          "coverageEffect": "covered",
+          "reasonCodes": [
+            "no_dependency_manifest_changed"
+          ]
+        },
+        {
+          "stepId": "trivy",
+          "applicability": "applicable",
+          "execution": "failed",
+          "coverageEffect": "gap",
+          "reasonCodes": [
+            "execution_failed"
+          ]
+        }
+      ],
+      "findings": [
+        {
+          "fingerprint": "14f13fb26d9bc4316dd53b8b15de099fa76f9661fc7128e9112c44fc09759077",
+          "ruleId": "vwb-synthetic-baseline",
+          "severity": "high",
+          "location": {
+            "path": "input.txt",
+            "startLine": 1,
+            "endLine": 1,
+            "startCol": 1,
+            "endCol": 23
+          }
+        }
+      ],
+      "report": {
+        "headingsSha256": "354d75766019e51e12a76b89657de6c62452e64f22ab86bbfa75dcfd20e8a850",
+        "hasCoverage": true,
+        "hasToolSummary": true
+      }
+    }
+  ]
+}

@@ -37,7 +37,7 @@ describe("Scans Route", () => {
 	};
 
 	const mockArtifactRepo = {
-		listArtifacts: vi.fn().mockResolvedValue([{ id: "a-1", kind: "raw_result" }]),
+		listScannerArtifacts: vi.fn().mockResolvedValue([{ id: "a-1", kind: "raw_result" }]),
 	};
 	const mockArtifactStorage = {
 		verifyArtifact: vi.fn().mockResolvedValue(true),
@@ -247,7 +247,7 @@ describe("Scans Route", () => {
 	});
 
 	it("downloads through storageKey rather than the legacy display path", async () => {
-		mockArtifactRepo.listArtifacts.mockResolvedValueOnce([
+		mockArtifactRepo.listScannerArtifacts.mockResolvedValueOnce([
 			{
 				id: "a-download",
 				kind: "raw_result",

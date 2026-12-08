@@ -1,5 +1,5 @@
 import type { TechnologyPluginV1 } from "../../../modules/project-capabilities/plugin-contract";
-import { PYTHON_SOURCE_ANALYZER } from "../../../modules/static-intelligence/project-structure/analyzers/python";
+import { PYTHON_SOURCE_ANALYZER } from "../../../modules/project-capabilities/project-structure/analyzers/python";
 import { pathDetector } from "../helpers";
 
 const PLUGIN_ID = "language.python";

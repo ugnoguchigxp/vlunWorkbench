@@ -1,4 +1,3 @@
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { APP_CONFIG_DEFAULTS } from "../config/appDefaults";
 import { RUNTIME_SETTINGS_DEFAULTS } from "../config/runtime-settings";
@@ -37,8 +36,6 @@ describe("readAppEnv", () => {
 		expect(env.jwtRefreshExpiresIn).toBe("7d");
 		expect(env.scanExecutionMode).toBeUndefined();
 		expect(env.allowHostScannerExecution).toBe(true);
-		expect(env.staticIntelligenceAllowedProjectRoots).toEqual([]);
-		expect(env.staticIntelligenceProjectCreationPolicy).toBe("registered_only");
 		expect(env.nightworkersIntegrationEnabled).toBe(false);
 		expect(env.nightworkersIntegrationAutoCreateProjects).toBe(false);
 		expect(env.nightworkersIntegrationMaxConcurrentScans).toBe(2);
@@ -101,16 +98,6 @@ describe("readAppEnv", () => {
 			readAppEnv({ VULN_WORKBENCH_SCAN_EXECUTION_PLAN_V2: "true" })
 				.scanExecutionPlanV2,
 		).toBe(true);
-	});
-
-	it("accepts an explicit Static Intelligence project creation policy", () => {
-		const env = readAppEnv({
-			STATIC_INTELLIGENCE_PROJECT_CREATION_POLICY:
-				"create_within_allowed_roots",
-		});
-		expect(env.staticIntelligenceProjectCreationPolicy).toBe(
-			"create_within_allowed_roots",
-		);
 	});
 
 	it("parses bounded NightWorkers integration configuration", () => {
@@ -181,16 +168,6 @@ describe("readAppEnv", () => {
 					"not-a-project-id",
 			}),
 		).toThrow();
-	});
-
-	it("normalizes and deduplicates Static Intelligence allowed roots", () => {
-		const env = readAppEnv({
-			STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS: "./workspace, /tmp/repos,./workspace",
-		});
-		expect(env.staticIntelligenceAllowedProjectRoots).toEqual([
-			path.resolve("./workspace"),
-			path.resolve("/tmp/repos"),
-		]);
 	});
 
 	it("defaults production scanners to host-disabled and accepts Docker settings", () => {

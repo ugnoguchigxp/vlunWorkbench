@@ -8,7 +8,7 @@ import type {
 	LlmTaskRoute,
 	LlmThinkingDepth,
 } from "./api";
-import type { AppHealth, SourceHealth } from "./settings-panel-types";
+import type { AppHealth } from "./settings-panel-types";
 
 export const LLM_TASKS: LlmTask[] = [
 	"finding_review",
@@ -65,13 +65,6 @@ export const taskDescriptions: Record<LlmTask, string> = {
 export type SettingsPanelProps = {
 	isAdmin: boolean;
 	appHealth: AppHealth | null;
-	sourceHealth: SourceHealth | null;
-	systemContextText: string;
-	systemContextUpdatedAt: string | null;
-	systemContextSaving: boolean;
-	onSystemContextTextChange: (value: string) => void;
-	onSystemContextSaved: (systemContext: string, updatedAt: string) => void;
-	onSystemContextSavingChange: (saving: boolean) => void;
 	onDirtyChange: (dirty: boolean) => void;
 };
 

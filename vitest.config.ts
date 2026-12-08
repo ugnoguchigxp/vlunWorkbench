@@ -12,7 +12,6 @@ export default defineConfig({
 			provider: "v8",
 			reporter: ["text", "html"],
 			include: [
-				"web/src/agentic-markdown.ts",
 				"web/src/domains/projects/*.ts",
 				"web/src/domains/scans/*.ts",
 				"web/src/domains/scans/coverage/*.ts",
@@ -53,8 +52,6 @@ export default defineConfig({
 				// through browser flows, not the selected pure-model unit threshold.
 				"web/src/domains/scans/scans-context.tsx",
 				"web/src/domains/scans/scans-utils.tsx",
-				// Project Intelligence orchestration is covered by the dedicated Playwright flow.
-				"web/src/domains/projects/use-intelligence-structure-data.ts",
 			],
 			thresholds: {
 				lines: 80,
