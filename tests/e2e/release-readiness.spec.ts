@@ -1,3 +1,4 @@
+import { appendFile } from "node:fs/promises";
 import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "./test";
@@ -14,8 +15,9 @@ const memberCredentials = {
 async function login(
 	page: Page,
 	credentials: { email: string; password: string },
+	url = "/",
 ): Promise<void> {
-	await page.goto("/");
+	await page.goto(url);
 	await page.getByLabel("Email").fill(credentials.email);
 	await page.getByLabel("Password").fill(credentials.password);
 	await page.getByRole("button", { name: "ログイン" }).click();
@@ -26,6 +28,7 @@ async function registerFixtureProject(
 	page: Page,
 	fixtureDirectory:
 		| "fixture-project"
+		| "fixture-project-diff"
 		| "fixture-project-semgrep"
 		| "fixture-project-maven-war",
 ): Promise<{ id: string; repoPath: string }> {
@@ -194,13 +197,7 @@ test("project path validation and member/admin boundaries hold through a browser
 		403,
 	);
 	expect((await page.request.get("/api/settings/llm")).status()).toBe(403);
-	expect(
-		(
-			await page.request.post("/api/sources/folders", {
-				data: { path: "blocked", title: "Blocked" },
-			})
-		).status(),
-	).toBe(403);
+	expect((await page.request.get("/api/settings/runtime")).status()).toBe(403);
 
 	await page.goto("/settings");
 	await expect(page.getByRole("heading", { name: "概要" })).toBeVisible();
@@ -473,6 +470,45 @@ test("real DB standard profile completes without invoking optional Semgrep", asy
 	);
 });
 
+test("Git diff previews changed files and completes through Scans", async ({ page }) => {
+	test.setTimeout(60_000);
+	await login(page, adminCredentials);
+	const project = await registerFixtureProject(page, "fixture-project-diff");
+	await appendFile(path.join(project.repoPath, "src", "example.ts"), "\n// Browser fixture change.\n");
+	await page.getByRole("combobox", { name: "Scan target", exact: true }).selectOption("working_tree");
+	await expect(page.getByLabel("スキャンプロファイル", { exact: true })).toHaveValue("change-gate");
+	const start = page.getByRole("button", { name: "スキャンを開始", exact: true });
+	await expect(start).toBeDisabled();
+	await page.getByRole("button", { name: "差分を確認", exact: true }).click();
+	const diff = page.getByRole("region", { name: "Git差分の範囲" });
+	await expect(diff.getByRole("status")).toHaveText("変更 1件、検査対象 1件");
+	await diff.getByText("変更ファイル", { exact: true }).click();
+	await expect(diff.getByText("src/example.ts", { exact: true })).toBeVisible();
+	await diff.getByLabel("比較元のGit参照").fill("HEAD~0");
+	await expect(start).toBeDisabled();
+	await page.getByRole("button", { name: "差分を確認", exact: true }).click();
+	await expect(start).toBeEnabled();
+	const started = page.waitForResponse(
+		(response) => response.request().method() === "POST" &&
+			new URL(response.url()).pathname === `/api/projects/${project.id}/scans`,
+	);
+	await start.click();
+	const response = await started;
+	expect(response.status()).toBe(202);
+	const { scan } = await response.json() as { scan: { id: string; profile: string } };
+	expect(scan.profile).toBe("change-gate");
+	await waitForCompletedScan(page, scan.id);
+	const artifacts = await page.request.get(`/api/scans/${scan.id}/artifacts`);
+	expect(artifacts.ok()).toBe(true);
+	expect((await artifacts.json()).artifacts).toContainEqual(
+		expect.objectContaining({ kind: "diff_manifest" }),
+	);
+	const reportId = await waitForAutomaticReport(page, scan.id);
+	const report = await page.request.get(`/api/scan-reports/${reportId}/download`);
+	expect(report.ok()).toBe(true);
+	expect(await report.text()).toContain("## Diff Target and Coverage");
+});
+
 test("Maven Spring MVC WAR is rejected before a runtime scan is queued", async ({
 	page,
 }) => {
@@ -572,7 +608,11 @@ test("real DB optional Semgrep profile persists a finding and automatic report",
 	).toBeVisible();
 
 	const automaticReportId = await waitForAutomaticReport(page, scanId);
-	await page.goto(`/scans?projectId=${project.id}&scanRunId=${scanId}`);
+	await page.getByRole("button", { name: "finding 詳細を閉じる" }).click();
+	await page.getByRole("button", { name: "Logout" }).click();
+	await expect(page.getByLabel("Email")).toBeVisible();
+	await login(page, adminCredentials, `/scans?projectId=${project.id}&scanRunId=${scanId}`);
+	await expect(page).toHaveURL(new RegExp(`scanRunId=${scanId}`));
 	await page.getByRole("tab", { name: "レポート MD" }).click();
 	await expect(
 		page.getByText("E2E unsafe eval finding", { exact: false }).first(),

@@ -171,3 +171,18 @@
 		display: block;
 	}
 }
+
+.meta-list {
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.meta-list > div {
+	display: grid;
+	grid-template-columns: 18px minmax(0, 1fr);
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+}

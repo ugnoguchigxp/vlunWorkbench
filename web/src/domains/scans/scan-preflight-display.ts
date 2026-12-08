@@ -104,6 +104,11 @@ const reasonDisplays: Record<string, PreflightReasonDisplay> = {
 		nextAction:
 			"Git リポジトリと現在のブランチを確認してから、もう一度実行してください。",
 	},
+	scanner_binary_unavailable: {
+		heading: "必要なスキャナーが見つかりません",
+		cause: "実行に必要なスキャナーを利用できません。",
+		nextAction: "スキャナーの実行方式とインストール状況を確認してください。",
+	},
 	scanner_data_missing: {
 		heading: "脆弱性データがないため、スキャンを開始できませんでした",
 		cause: "スキャナーが使用する脆弱性データが見つかりません。",
@@ -138,6 +143,7 @@ const reasonDisplays: Record<string, PreflightReasonDisplay> = {
 const actionDisplays: Partial<
 	Record<NonNullable<ScanPreflightCheck["action"]>, string>
 > = {
+	configure_scanner_adapter: "必要なスキャナーの設定を確認してください。",
 	build_toolbox_image:
 		"スキャナー用コンテナイメージを準備してから再実行してください。",
 	prepare_scanner_database:
@@ -171,7 +177,9 @@ export function describeScanPreflightReason(
 	if (reasonCode && reasonDisplays[reasonCode]) {
 		const display = reasonDisplays[reasonCode];
 		const actionDisplay = action ? actionDisplays[action] : null;
-		return reasonCode === "docker_image_unavailable" && actionDisplay
+		return (reasonCode === "docker_image_unavailable" ||
+			reasonCode === "scanner_binary_unavailable") &&
+			actionDisplay
 			? { ...display, nextAction: actionDisplay }
 			: display;
 	}
@@ -215,5 +223,14 @@ export function formatScanPreflightFailure(
 		primary.action,
 	);
 	const reasonCode = primary.reasonCode ?? "preflight_failed";
-	return `スキャンを開始できませんでした。${display.cause}${display.nextAction}（原因コード: ${reasonCode}）`;
+	const scannerIds = [
+		...new Set(
+			blocked.flatMap((check) =>
+				check.required && check.scannerId ? [check.scannerId] : [],
+			),
+		),
+	];
+	const scanners =
+		scannerIds.length > 0 ? ` 対象スキャナー ${scannerIds.join("、")}。` : "";
+	return `スキャンを開始できませんでした。${display.cause}${scanners}${display.nextAction}（原因コード: ${reasonCode}）`;
 }

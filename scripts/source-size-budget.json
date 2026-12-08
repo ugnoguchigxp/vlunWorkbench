@@ -36,15 +36,6 @@
 			"owner": "verification",
 			"reason": "Existing local verification baseline; split orchestration from fixture data when this script changes. No growth allowance.",
 			"reviewDate": "2026-10-13"
-		},
-		{
-			"path": "scripts/project-intelligence-value-pilot-contract.ts",
-			"baselineLines": 915,
-			"allowedMaximum": 915,
-			"targetMaximum": 550,
-			"owner": "verification",
-			"reason": "Existing local verification baseline; split orchestration from fixture data when this script changes. No growth allowance.",
-			"reviewDate": "2026-10-13"
 		}
 	]
 }

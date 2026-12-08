@@ -5,14 +5,9 @@ import {
 	runtimeIsolationSettingsFromAppEnv,
 } from "../modules/runtime-isolation/runtime-isolation-runtime-config";
 import { createAdminUsersRoute } from "../routes/admin-users.route";
-import { createAgenticSearchRoute } from "../routes/agentic-search.route";
-import { createArtifactsRoute } from "../routes/artifacts.route";
 import { createAuthRoute } from "../routes/auth.route";
-import { createChatRoute } from "../routes/chat.route";
 import { createHealthRoute } from "../routes/health.route";
-import { createSearchRoute } from "../routes/search.route";
 import { createSettingsRoute } from "../routes/settings.route";
-import { createSourcesRoute } from "../routes/sources.route";
 
 import type { AppRuntime } from "./hono-runtime";
 
@@ -75,69 +70,6 @@ export function registerApplicationRoutes(
 	);
 	app.use(
 		"/api/settings",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/sources/*",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/search/*",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/search",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/agentic-search/*",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/agentic-search",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/chat/*",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/chat",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/artifacts/*",
-		requireAuth({
-			env: runtime.env,
-			authService: runtime.authService,
-		}),
-	);
-	app.use(
-		"/api/artifacts",
 		requireAuth({
 			env: runtime.env,
 			authService: runtime.authService,
@@ -312,23 +244,6 @@ export function registerApplicationRoutes(
 		}),
 	);
 	app.route(
-		"/api/sources",
-		createSourcesRoute({
-			contentRoot: runtime.env.contentRoot,
-			sourceRepository: runtime.sourceRepository,
-			wikiBlobSyncer: runtime.wikiBlobSyncer,
-		}),
-	);
-	app.route(
-		"/api/search",
-		createSearchRoute({
-			retriever: runtime.retriever,
-			webSearchProvider: runtime.webSearchProvider,
-			webSearchProviderName: runtime.webSearchProviderName,
-			webSearchUnavailableMessage: runtime.webSearchUnavailableMessage,
-		}),
-	);
-	app.route(
 		"/api/settings",
 		createSettingsRoute({
 			settingsRepository: runtime.settingsRepository,
@@ -336,26 +251,6 @@ export function registerApplicationRoutes(
 			runtimeEnv: runtime.env,
 			onRuntimeSettingsUpdated: async (env) =>
 				await startRuntimeIsolationJanitorsIfConfigured(runtime, env),
-		}),
-	);
-	app.route(
-		"/api/agentic-search",
-		createAgenticSearchRoute({
-			service: runtime.agenticSearchService,
-		}),
-	);
-	app.route(
-		"/api/chat",
-		createChatRoute({
-			db: runtime.dbConnection.db,
-			llmProvider: runtime.llmProvider,
-			evidenceCollector: runtime.evidenceCollector,
-		}),
-	);
-	app.route(
-		"/api/artifacts",
-		createArtifactsRoute({
-			db: runtime.dbConnection.db,
 		}),
 	);
 }

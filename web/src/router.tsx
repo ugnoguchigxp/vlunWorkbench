@@ -3,17 +3,12 @@ import {
 	createRoute,
 	createRouter,
 	Outlet,
+	redirect,
 } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { App, type AppViewId } from "./App";
 import { type AuthUser, fetchMe, logout, UNAUTHORIZED_EVENT_NAME } from "./api";
 import { AppHeader } from "./app-header";
-import {
-	type IntelligenceViewId,
-	parseOptionalFocusPath,
-	parseOptionalIntelligenceViewId,
-	parseOptionalModuleId,
-} from "./domains/projects/project-intelligence-tab-model";
 import { parseScansSearch } from "./domains/scans/scans-route-search";
 import { parseSettingsSearch } from "./settings-route-search";
 import { DesignSystemProvider } from "./showcase-settings-context";
@@ -35,28 +30,32 @@ const rootRoute = createRootRoute({
 
 const renderAppView = (view: AppViewId) => () => <App view={view} />;
 
+const redirectToScans = () => {
+	throw redirect({ to: "/scans", search: {}, replace: true });
+};
+
 const homeRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/",
-	component: renderAppView("chat"),
+	beforeLoad: redirectToScans,
 });
 
 const chatRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/chat",
-	component: renderAppView("chat"),
+	beforeLoad: redirectToScans,
 });
 
 const knowledgeRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/knowledge",
-	component: renderAppView("knowledge"),
+	beforeLoad: redirectToScans,
 });
 
 const searchRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/search",
-	component: renderAppView("search"),
+	beforeLoad: redirectToScans,
 });
 
 const settingsRoute = createRoute({
@@ -88,29 +87,9 @@ const projectDetailRoute = createRoute({
 const projectIntelligenceRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/projects/$projectId/intelligence",
-	validateSearch: (
-		search: Record<string, unknown>,
-	): {
-		scanRunId?: string;
-		intelligenceView?: IntelligenceViewId;
-		focusPath?: string;
-		moduleId?: string;
-	} => {
-		const intelligenceView = parseOptionalIntelligenceViewId(
-			search.intelligenceView,
-		);
-		const focusPath = parseOptionalFocusPath(search.focusPath);
-		const moduleId = parseOptionalModuleId(search.moduleId);
-		return {
-			...(typeof search.scanRunId === "string"
-				? { scanRunId: search.scanRunId }
-				: {}),
-			...(intelligenceView ? { intelligenceView } : {}),
-			...(focusPath ? { focusPath } : {}),
-			...(moduleId ? { moduleId } : {}),
-		};
+	beforeLoad: ({ params }) => {
+		throw redirect({ to: "/projects/$projectId", params, replace: true });
 	},
-	component: renderAppView("projects"),
 });
 
 const adminRoute = createRoute({

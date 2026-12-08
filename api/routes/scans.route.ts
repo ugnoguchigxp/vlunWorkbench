@@ -226,7 +226,7 @@ export function createScansRoute(deps: ScansRouteDeps) {
 			const authUser = getAuthContextUser(c);
 			const scanRunId = c.req.param("scanRunId");
 			await checkScanOwnership(scanRunId, authUser.userId);
-			const list = await artifactRepository.listArtifacts(scanRunId);
+			const list = await artifactRepository.listScannerArtifacts(scanRunId);
 			return c.json({ artifacts: list });
 		})
 		.get("/:scanRunId/artifacts/:artifactId/download", async (c) => {
@@ -234,7 +234,7 @@ export function createScansRoute(deps: ScansRouteDeps) {
 			const scanRunId = c.req.param("scanRunId");
 			const artifactId = c.req.param("artifactId");
 			await checkScanOwnership(scanRunId, authUser.userId);
-			const list = await artifactRepository.listArtifacts(scanRunId);
+			const list = await artifactRepository.listScannerArtifacts(scanRunId);
 			const artifact = list.find((a) => a.id === artifactId);
 			if (!artifact) {
 				throw new HttpError(404, "Artifact not found");

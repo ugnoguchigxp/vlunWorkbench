@@ -2,13 +2,10 @@
   "scope": "api/routes literal registrations; read with generated inventory and parent middleware. This is an implementation audit, not proof of absence of vulnerabilities.",
   "reviewedFiles": {
     "api/routes/admin-users.route.ts": "/api/admin: requireAdmin (hono-routes.ts). User IDs resolve through AuthService; enable/disable have no body.",
-    "api/routes/agentic-search.route.ts": "Authenticated user passed to service; shared knowledge search is not project-owned. AgenticSearchRequestSchema validates body.",
-    "api/routes/artifacts.route.ts": "ArtifactParamSchema and query/body schemas; conversation userId scoped SQL before read/update.",
     "api/routes/assessment-campaigns.route.ts": "Authenticated read-only fixed catalog; no body, query or owned record input.",
     "api/routes/assessments.route.ts": "assertOwner plus userId-scoped AssessmentRepository. Shared request/status schemas; malformed JSON -> 400.",
     "api/routes/auth.route.ts": "Login/refresh/logout public by explicit middleware allowlist; me requires auth. Credentials schema and AuthService/session verification; cookie and CSRF rules in parent.",
     "api/routes/business-logic.route.ts": "assertOwner; scenario/generate schemas; scenario execution additionally resolves owned engagement and target.",
-    "api/routes/chat.route.ts": "ConversationParamSchema/query/body schemas; SQL and chat service scope to authenticated userId.",
     "api/routes/dast-auth.route.ts": "assertOwner before read/mutation; assertTarget binds project; rotate/get scoped by projectId. Shared schemas and malformed JSON -> 400; no plaintext secret response.",
     "api/routes/dast.route.ts": "assertProjectOwner and target/profile/run project membership; shared schemas/readJson. Source execution additionally authorizes configured project path.",
     "api/routes/diagnostics.route.ts": "assertScanOwner follows scan -> project; body schemas/readJsonBody; repository-reading inventory authorizes configured project path.",
@@ -24,11 +21,8 @@
     "api/routes/scan-launches.route.ts": "scanLaunchPreviewRequestSchema; project owner and configured path before capability analysis.",
     "api/routes/scan-profiles.route.ts": "Authenticated read-only profile catalog; selected profile IDs resolve catalog entries, no project record.",
     "api/routes/scan-reports.route.ts": "checkReportOwnership follows report -> scan -> project; artifact validation and storage boundaries before download.",
-    "api/routes/scans.route.ts": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner.",
-    "api/routes/search.route.ts": "SearchRequestSchema; authenticated shared-source retrieval, no project ownership semantics.",
-    "api/routes/settings.route.ts": "System context is userId scoped; runtime/LLM read and write requireAdmin locally. Shared update schemas; secret redaction in settings handlers.",
-    "api/routes/sources.route.ts": "Authenticated shared wiki reads; requireAdminForMutation. Query/write schemas; source-path normalizer and filesystem boundary for wildcard paths.",
-    "api/routes/static-intelligence.route.ts": "assertProjectOwner/assertScanOwner; registered handlers and shared request parsing in static-intelligence route helpers/services. Repository access additionally uses common path resolver.",
+    "api/routes/scans.route.ts": "checkScanOwnership follows scan -> project; list project owner; query helpers and shared mutation schemas. Empty review body remains optional, malformed JSON -> 400. Deletion service separately scopes owner. History filters retired preparation runs and scanner artifact paths exclude retired derived records.",
+    "api/routes/settings.route.ts": "Runtime and LLM settings requireAdmin locally. Shared update schemas and secret redaction in settings handlers.",
     "api/routes/threat-models.route.ts": "ownedProject and repository owned-run lookups; request readers validate before persisted model operations; buildCurrentModel authorizes source path."
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
 	autoConfigureRuntimeIsolation,
 	type CodexStatusResponse,
@@ -18,7 +18,6 @@ import {
 	type RuntimeSettingsUpdate,
 	updateLlmSettings,
 	updateRuntimeSettings,
-	updateSystemContext,
 } from "./api";
 import {
 	emptyEndpoint,
@@ -50,13 +49,6 @@ const toRuntimeSettingsInput = (
 export function useSettingsPanelModel({
 	isAdmin,
 	appHealth,
-	sourceHealth,
-	systemContextText,
-	systemContextUpdatedAt,
-	systemContextSaving,
-	onSystemContextTextChange,
-	onSystemContextSaved,
-	onSystemContextSavingChange,
 	onDirtyChange,
 }: SettingsPanelProps) {
 	const [llmSettings, setLlmSettings] = useState<LlmSettingsResponse | null>(
@@ -68,9 +60,6 @@ export function useSettingsPanelModel({
 		useState<RuntimeSettingsResponse | null>(null);
 	const [savedRuntimeSettings, setSavedRuntimeSettings] =
 		useState<RuntimeSettingsResponse | null>(null);
-	const [savedSystemContextText, setSavedSystemContextText] =
-		useState(systemContextText);
-	const savedSystemContextUpdatedAt = useRef(systemContextUpdatedAt);
 	const [selectedProviderId, setSelectedProviderId] = useState<string | null>(
 		null,
 	);
@@ -83,9 +72,6 @@ export function useSettingsPanelModel({
 	const [runtimeLoading, setRuntimeLoading] = useState(isAdmin);
 	const [llmError, setLlmError] = useState<string | null>(null);
 	const [runtimeError, setRuntimeError] = useState<string | null>(null);
-	const [systemContextError, setSystemContextError] = useState<string | null>(
-		null,
-	);
 	const [healthByEndpointId, setHealthByEndpointId] = useState<
 		Record<string, LlmProviderHealthResult>
 	>({});
@@ -94,11 +80,6 @@ export function useSettingsPanelModel({
 		null,
 	);
 
-	useEffect(() => {
-		if (savedSystemContextUpdatedAt.current === systemContextUpdatedAt) return;
-		savedSystemContextUpdatedAt.current = systemContextUpdatedAt;
-		setSavedSystemContextText(systemContextText);
-	}, [systemContextText, systemContextUpdatedAt]);
 	useEffect(() => {
 		if (!isAdmin) {
 			setLlmLoading(false);
@@ -258,8 +239,7 @@ export function useSettingsPanelModel({
 				toRuntimeSettingsInput(savedRuntimeSettings),
 			),
 	);
-	const systemContextDirty = systemContextText !== savedSystemContextText;
-	const settingsDirty = llmDirty || runtimeDirty || systemContextDirty;
+	const settingsDirty = llmDirty || runtimeDirty;
 	useEffect(() => {
 		onDirtyChange(settingsDirty);
 	}, [onDirtyChange, settingsDirty]);
@@ -367,23 +347,6 @@ export function useSettingsPanelModel({
 			llmSettings?.providerEndpoints.find((item) => item.kind === "codex")
 				?.id ?? null,
 		);
-	};
-	const handleSaveSystemContext = async () => {
-		onSystemContextSavingChange(true);
-		setSystemContextError(null);
-		try {
-			const updated = await updateSystemContext(systemContextText);
-			setSavedSystemContextText(updated.systemContext);
-			onSystemContextSaved(updated.systemContext, updated.updatedAt);
-		} catch (error) {
-			setSystemContextError(
-				error instanceof Error
-					? error.message
-					: "System Contextを保存できませんでした。",
-			);
-		} finally {
-			onSystemContextSavingChange(false);
-		}
 	};
 	const handleSaveLlmSettings = async () => {
 		if (!llmSettings || validationErrors.length) return;
@@ -506,11 +469,6 @@ export function useSettingsPanelModel({
 	return {
 		isAdmin,
 		appHealth,
-		sourceHealth,
-		systemContextText,
-		systemContextUpdatedAt,
-		systemContextSaving,
-		onSystemContextTextChange,
 		llmSettings,
 		selectedProviderId,
 		setSelectedProviderId,
@@ -530,7 +488,6 @@ export function useSettingsPanelModel({
 		moveFallback,
 		handleAddEndpoint,
 		handleDeleteEndpoint,
-		handleSaveSystemContext,
 		handleSaveLlmSettings,
 		handleSaveRuntimeSettings,
 		handleGenerateDastAuthKey,
@@ -551,8 +508,6 @@ export function useSettingsPanelModel({
 		runtimeAutoConfiguring,
 		runtimeDirty,
 		updateRuntimeSetting,
-		systemContextDirty,
-		systemContextError,
 		settingsDirty,
 		llmProviderDirty,
 		taskRoutingDirty,

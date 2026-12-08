@@ -11,7 +11,7 @@ import {
 	type ProjectPluginDetection,
 } from "../../../shared/schemas/technology-plugin.schema";
 import { builtInTechnologyPluginRegistry } from "../../plugins/builtin";
-import { buildProjectInventory } from "../static-intelligence/project-structure/inventory";
+import { buildProjectInventory } from "./project-structure/inventory";
 import type {
 	PluginContext,
 	PluginInventoryEntry,

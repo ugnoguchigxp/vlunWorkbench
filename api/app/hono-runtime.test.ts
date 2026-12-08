@@ -5,21 +5,10 @@ function createRuntimeShape(projectArtifactCleanupRunner: unknown) {
 	return {
 		env: {},
 		dbConnection: {},
-		llmProvider: {},
-		embeddingProvider: {},
-		webSearchProviderName: null,
-		webSearchUnavailableMessage: null,
-		sourceRepository: {},
-		retriever: {},
-		evidenceCollector: {},
 		authService: {},
-		settingsRepository: {
-			getSystemContextForUser() {},
-			updateSystemContext() {},
-		},
+		settingsRepository: {},
 		llmSettingsRepository: {},
 		llmRouter: {},
-		wikiBlobSyncer: null,
 		scanSupervisor: {},
 		webProcessCapacity: {},
 		scanReportRunner: {},
@@ -32,7 +21,6 @@ function createRuntimeShape(projectArtifactCleanupRunner: unknown) {
 		workspaceTargetGrantJanitor: { stop() {} },
 		runtimeBundleLeaseJanitor: { stop() {} },
 		dynamicBundleLeaseJanitor: { stop() {} },
-		agenticSearchService: { run() {} },
 	};
 }
 

@@ -6,20 +6,12 @@ const descriptions: Partial<Record<keyof typeof EnvSchema.shape, string>> = {
 	HOST: "待受アドレス。LAN公開時は認証とHTTPS構成を確認する。",
 	PORT: "待受ポート。1〜65535。",
 	DATABASE_URL: "SQLite DBパス。書込みはWriter経由。",
-	CONTENT_ROOT: "knowledgeのローカルコンテンツ保存先。",
-	WIKI_STORAGE_BACKEND: "knowledge保存方式。local / azure-blob。",
-	AZURE_STORAGE_CONNECTION_STRING: "Azure Blob接続文字列。秘密。",
-	WIKI_BLOB_CONTAINER: "knowledge保存先コンテナ名。",
-	WIKI_BLOB_PREFIX: "knowledge Blob名のprefix。",
-	EXA_API_KEY: "Exa検索資格情報。秘密。",
-	BRAVE_SEARCH_API_KEY: "Brave検索資格情報。秘密。",
 	OPENAI_API_KEY: "OpenAI互換provider資格情報。秘密。",
 	OPENAI_BASE_URL: "OpenAI互換APIのURL。送信先制限も確認する。",
 	CODEX_SDK_TIMEOUT_MS: "SDK呼出し期限（ミリ秒）。保存済みruntime設定が優先。",
 	AZURE_OPENAI_ENDPOINT: "Azure OpenAI endpoint URL。",
 	AZURE_OPENAI_API_KEY: "Azure OpenAI資格情報。秘密。",
 	AZURE_OPENAI_DEPLOYMENT: "Azure chat deployment名。",
-	AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT: "Azure embedding deployment名。",
 	LLM_PROVIDER_ALLOWED_HOSTS:
 		"外向きprovider通信の許可host一覧（カンマ区切り）。",
 	LLM_SETTINGS_ENCRYPTION_KEY: "保存するLLM資格情報の暗号化鍵。秘密。",
@@ -48,10 +40,6 @@ const descriptions: Partial<Record<keyof typeof EnvSchema.shape, string>> = {
 	SCAN_DOCKER_IMAGE: "scanner image。保存済みruntime設定が優先。",
 	PROJECT_ALLOWED_ROOTS:
 		"共通の許可ディレクトリ（カンマ区切り）。空は拒否。実体パスで判定。",
-	STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS:
-		"MCPの追加許可ルート。共通PROJECT_ALLOWED_ROOTSとの両方を満たす必要がある。",
-	STATIC_INTELLIGENCE_PROJECT_CREATION_POLICY:
-		"registered_only（既定）/ create_within_allowed_roots。",
 	NIGHTWORKERS_INTEGRATION_ENABLED: "NightWorkers統合APIの有効化。",
 	NIGHTWORKERS_INTEGRATION_AUTO_CREATE_PROJECTS:
 		"許可内projectの自動登録。所有者制約は維持。",

@@ -14,20 +14,12 @@ SQLite保存済みruntime設定は環境変数の初期値より優先します�
 | `HOST` | 省略可 | 待受アドレス。LAN公開時は認証とHTTPS構成を確認する。 |
 | `PORT` | 省略可 | 待受ポート。1〜65535。 |
 | `DATABASE_URL` | 省略可 | SQLite DBパス。書込みはWriter経由。 |
-| `CONTENT_ROOT` | 省略可 | knowledgeのローカルコンテンツ保存先。 |
-| `WIKI_STORAGE_BACKEND` | 省略可 | knowledge保存方式。local / azure-blob。 |
-| `AZURE_STORAGE_CONNECTION_STRING` | 省略可 | Azure Blob接続文字列。秘密。 |
-| `WIKI_BLOB_CONTAINER` | 省略可 | knowledge保存先コンテナ名。 |
-| `WIKI_BLOB_PREFIX` | 省略可 | knowledge Blob名のprefix。 |
-| `EXA_API_KEY` | 省略可 | Exa検索資格情報。秘密。 |
-| `BRAVE_SEARCH_API_KEY` | 省略可 | Brave検索資格情報。秘密。 |
 | `OPENAI_API_KEY` | 省略可 | OpenAI互換provider資格情報。秘密。 |
 | `OPENAI_BASE_URL` | 省略可 | OpenAI互換APIのURL。送信先制限も確認する。 |
 | `CODEX_SDK_TIMEOUT_MS` | 省略可 | SDK呼出し期限（ミリ秒）。保存済みruntime設定が優先。 |
 | `AZURE_OPENAI_ENDPOINT` | 省略可 | Azure OpenAI endpoint URL。 |
 | `AZURE_OPENAI_API_KEY` | 省略可 | Azure OpenAI資格情報。秘密。 |
 | `AZURE_OPENAI_DEPLOYMENT` | 省略可 | Azure chat deployment名。 |
-| `AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT` | 省略可 | Azure embedding deployment名。 |
 | `LLM_PROVIDER_ALLOWED_HOSTS` | 省略可 | 外向きprovider通信の許可host一覧（カンマ区切り）。 |
 | `LLM_SETTINGS_ENCRYPTION_KEY` | 省略可 | 保存するLLM資格情報の暗号化鍵。秘密。 |
 | `LLM_SETTINGS_PREVIOUS_ENCRYPTION_KEYS` | 省略可 | 鍵ローテーション時の旧LLM暗号化鍵一覧。秘密。 |
@@ -71,8 +63,6 @@ SQLite保存済みruntime設定は環境変数の初期値より優先します�
 | `VULN_WORKBENCH_RUNTIME_ZAP_IMAGE` | 省略可 | 隔離runtimeのzap_image。初期値。資格確認で保存したruntime設定が優先。 |
 | `VULN_WORKBENCH_RUNTIME_SCHEMATHESIS_IMAGE` | 省略可 | 隔離runtimeのschemathesis_image。初期値。資格確認で保存したruntime設定が優先。 |
 | `PROJECT_ALLOWED_ROOTS` | 省略可 | 共通の許可ディレクトリ（カンマ区切り）。空は拒否。実体パスで判定。 |
-| `STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS` | 省略可 | MCPの追加許可ルート。共通PROJECT_ALLOWED_ROOTSとの両方を満たす必要がある。 |
-| `STATIC_INTELLIGENCE_PROJECT_CREATION_POLICY` | 省略可 | registered_only（既定）/ create_within_allowed_roots。 |
 | `NIGHTWORKERS_INTEGRATION_ENABLED` | 省略可 | NightWorkers統合APIの有効化。 |
 | `NIGHTWORKERS_INTEGRATION_AUTO_CREATE_PROJECTS` | 省略可 | 許可内projectの自動登録。所有者制約は維持。 |
 | `NIGHTWORKERS_INTEGRATION_ALLOWED_PROFILES` | 省略可 | 統合APIで許可するprofile ID一覧。 |

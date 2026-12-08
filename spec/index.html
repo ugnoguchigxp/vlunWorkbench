@@ -16,13 +16,13 @@
   <h2 id="active-execution-plans">Active execution plans</h2>
   <ul>
     <li>
-      <a href="./decisions/docs/security-maintainability-improvement-plan.html"
-        >セキュリティ境界・検出証跡・保守性の改善実施記録</a
+      <a href="./decisions/docs/security-scanner-focus-implementation-plan.html"
+        >オントロジー連携の廃止とスキャン機能への集約 実装計画書</a
       >
     </li>
     <li>
-      <a href="./decisions/docs/project-intelligence-value-validation-paired-pilot-plan.html"
-        >Project Intelligence Value Validation Paired Pilot Plan</a
+      <a href="./decisions/docs/security-maintainability-improvement-plan.html"
+        >セキュリティ境界・検出証跡・保守性の改善実施記録</a
       >
     </li>
     <li>
@@ -62,6 +62,12 @@
     integrationなど、Phase 56と異なる完了境界を持つ。
   </p>
   <p>
+    スキャン機能への集約計画は、Phase 56 Slice 56.3の製品入口と配布構成、Slice
+    56.11の共通処理の移設、
+    オントロジー連携・汎用探索の廃止と既存データの移行を扱う。能力判定とリリース承認にはPhase
+    56の基準を適用する。
+  </p>
+  <p>
     Backend Scanner計画は、Phase 56 Slice 56.11のscan backend / scanner
     verificationについて、実行順、todolist固定target、個別scanner test、acceptance gateを定義する。
   </p>
@@ -75,8 +81,13 @@
   </p>
   <p>このsubordinate planはPhase 56のclaim、UI、release scopeを変更しない。</p>
   <h2 id="parked-ontology-plans">Parked ontology plans</h2>
-  <p>以下は利用価値の検証待ちであり、実装可能な粒度であってもactive planとして扱わない。</p>
+  <p>探索パイロットとオントロジーの計画は、検討の経緯をたどるための参照資料とする。</p>
   <ul>
+    <li>
+      <a href="./decisions/docs/project-intelligence-value-validation-paired-pilot-plan.html"
+        >Project Intelligence Value Validation Paired Pilot Plan</a
+      >
+    </li>
     <li>
       <a href="./templates/ontology-planning/index.html">Ontology Planning Catalog</a>
     </li>

@@ -14,6 +14,7 @@ import {
 } from "../scans-route-search";
 import { useProjectDeleteController } from "../use-project-delete-controller";
 import { useScanDeleteController } from "../use-scan-delete-controller";
+import { DiffScanInputs } from "./diff-scan-inputs";
 import { ProjectDeleteDialog } from "./project-delete-dialog";
 import { ProjectRail } from "./project-rail";
 import { ScanDeleteDialog } from "./scan-delete-dialog";
@@ -177,18 +178,23 @@ export function ScansWorkspacePage() {
 							<p className="workspace-eyebrow">Security workspace</p>
 							<h1>{c.selectedProject?.name ?? "スキャンワークスペース"}</h1>
 						</div>
-						<p>実行、結果確認、LLMレポートを一つの画面で進めます。</p>
+						<p>スキャンを実行し、検出結果・検査範囲・レポートを確認します。</p>
 					</header>
 					<ScanLaunchCard
 						profiles={c.profiles}
 						selectedProfileId={c.selectedProfileId}
 						scanTargetKind={c.scanTargetKind}
 						disabled={!canStart}
+						startDisabled={
+							c.scanTargetKind !== "full" &&
+							(!c.diffPreviewCurrent || c.diffPreviewLoading)
+						}
 						isScanning={c.isScanning}
 						onProfileChange={c.handleScanProfileChange}
 						onTargetChange={c.handleScanTargetKindChange}
 						onStart={() => void c.handleStartScanProfile()}
 					>
+						<DiffScanInputs disabled={!canStart || c.isScanning} />
 						<ScanProfileInputFields />
 					</ScanLaunchCard>
 					{!canStart && c.selectedProjectId ? (

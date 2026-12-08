@@ -10,18 +10,15 @@ import {
 	scanReports,
 	scanReviews,
 	scanRuns,
-	staticIntelligencePrepareJobs,
 	toolRuns,
 } from "../../../../db/schema";
 
 const activeStatuses = ["queued", "running"] as const;
-const activePrepareJobStatuses = ["requested", ...activeStatuses] as const;
 
 export type ScanActiveWork = {
 	kind:
 		| "scan_runs"
 		| "tool_runs"
-		| "static_intelligence_prepare_jobs"
 		| "scan_reviews"
 		| "scan_reports"
 		| "scan_diagnostic_runs"
@@ -61,20 +58,6 @@ export async function listScanActiveWork(
 					and(
 						eq(toolRuns.scanRunId, scanRunId),
 						inArray(toolRuns.status, activeStatuses),
-					),
-				),
-		),
-		countRows(
-			db
-				.select({ id: staticIntelligencePrepareJobs.id })
-				.from(staticIntelligencePrepareJobs)
-				.where(
-					and(
-						eq(staticIntelligencePrepareJobs.scanRunId, scanRunId),
-						inArray(
-							staticIntelligencePrepareJobs.status,
-							activePrepareJobStatuses,
-						),
 					),
 				),
 		),
@@ -170,7 +153,6 @@ export async function listScanActiveWork(
 	const kinds: ScanActiveWork["kind"][] = [
 		"scan_runs",
 		"tool_runs",
-		"static_intelligence_prepare_jobs",
 		"scan_reviews",
 		"scan_reports",
 		"scan_diagnostic_runs",

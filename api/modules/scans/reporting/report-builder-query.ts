@@ -1,4 +1,4 @@
-import { desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { automatedScanReviewOutputSchema } from "../../../../shared/schemas/automated-diagnostic.schema";
 import type { AppDatabase } from "../../../db";
 import {
@@ -28,6 +28,10 @@ import {
 import { ensureScanCoverageResults } from "../../assessments/coverage-builder";
 import { getProfileById } from "../profiles";
 import { readStoredResolvedProfile } from "../execution/resolved-profile";
+import {
+	scannerHistoryArtifactFilter,
+	scannerHistoryRunFilter,
+} from "../scanner-history-filters";
 import type { ReportBuilderOptions } from "./report-builder-helpers";
 import {
 	getBucketRank,
@@ -48,7 +52,7 @@ export async function buildReportQuery(
 	const [scanRun] = await db
 		.select()
 		.from(scanRuns)
-		.where(eq(scanRuns.id, scanRunId));
+		.where(and(eq(scanRuns.id, scanRunId), scannerHistoryRunFilter()));
 	if (!scanRun) {
 		throw new Error(`Scan run not found: ${scanRunId}`);
 	}
@@ -73,7 +77,12 @@ export async function buildReportQuery(
 	const allArtifacts = await db
 		.select()
 		.from(scanArtifacts)
-		.where(eq(scanArtifacts.scanRunId, scanRunId));
+		.where(
+			and(
+				eq(scanArtifacts.scanRunId, scanRunId),
+				scannerHistoryArtifactFilter(),
+			),
+		);
 
 	// 2. Fetch related entities for findings (handles empty findings list safely)
 	let allEvidences: (typeof findingEvidences.$inferSelect)[] = [];

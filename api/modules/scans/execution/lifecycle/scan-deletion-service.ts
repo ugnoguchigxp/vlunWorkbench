@@ -43,7 +43,9 @@ export class ScanDeletionService {
 	) {}
 
 	async deleteOwnedScan(params: { scanRunId: string; userId: string }) {
-		const scan = await this.deps.scanRepository.findById(params.scanRunId);
+		const scan = await this.deps.scanRepository.findById(params.scanRunId, {
+			includeRetiredStructure: true,
+		});
 		if (!scan) throw new HttpError(404, "Scan run not found");
 		const project = await this.deps.projectRepository.findById(scan.projectId);
 		if (!project || project.ownerUserId !== params.userId) {

@@ -1,11 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import { z } from "zod";
 import { type AppEnv, readAppEnv } from "../app/env";
 import { RuntimeSettingsUpdateSchema } from "../config/runtime-settings";
 import { requireAdmin } from "../middleware/auth";
-import { getAuthContextUser } from "../modules/auth/context";
 import { readCodexStatus } from "../modules/llm-settings/codex-status";
 import type { LlmSettingsRepository } from "../modules/llm-settings/llm-settings.repository";
 import { LlmSettingsDocumentSchema } from "../modules/llm-settings/llm-settings.schema";
@@ -21,10 +19,6 @@ import type {
 	SettingsRepository,
 } from "../modules/settings/settings.repository";
 import { resolveProviderCredential } from "../providers/provider-credential-resolver";
-
-const UpdateSystemContextSchema = z.object({
-	systemContext: z.string().max(16_000),
-});
 
 type SettingsRouteDeps = {
 	settingsRepository: SettingsRepository;
@@ -63,30 +57,6 @@ export function createSettingsRoute(deps: SettingsRouteDeps) {
 		.use("/runtime/*", requireAdmin())
 		.use("/llm", requireAdmin())
 		.use("/llm/*", requireAdmin())
-		.get("/system-context", async (c) => {
-			const authUser = getAuthContextUser(c);
-			const record = await repo.getSystemContextForUser(authUser.userId);
-			return c.json({
-				systemContext: record.systemContext,
-				updatedAt: record.updatedAt.toISOString(),
-			});
-		})
-		.put(
-			"/system-context",
-			zValidator("json", UpdateSystemContextSchema),
-			async (c) => {
-				const authUser = getAuthContextUser(c);
-				const body = c.req.valid("json");
-				const record = await repo.updateSystemContext(
-					body.systemContext,
-					authUser.userId,
-				);
-				return c.json({
-					systemContext: record.systemContext,
-					updatedAt: record.updatedAt.toISOString(),
-				});
-			},
-		)
 		.get("/runtime", async (c) => {
 			const env = deps.runtimeEnv ?? readAppEnv();
 			return c.json(await repo.getRuntimeSettings(env));

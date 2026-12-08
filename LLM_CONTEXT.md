@@ -11,7 +11,7 @@
 - Auth 実装は `api/modules/auth/`、route は `api/routes/auth.route.ts`、login UI は `web/src/domains/auth/login-domain.tsx`。
 - Scan workflow は `api/modules/scans/`、CLI は `api/cli/scan-*.ts`、UI は `web/src/domains/scans/`。スキャナーは adapter 葉であり、能力ドメイン（実行 / 証跡 / カバレッジ / レポート / 改善出力）には切らない。
 - Reproduction / dynamic / DAST は Docker 隔離と bounded profile を前提に扱う。
-- Legacy knowledge / search / chat API は補助機能として残っているが、主 workflow は scan / finding / evidence / review / decision / report。
+- 既定の画面はScans。Projectsの一覧・詳細は登録情報とスキャン履歴を使う。旧IntelligenceのプロジェクトURLは詳細へ転送する。
 - Package manager / runtime は Bun。dev server は `bunx --bun vite` で起動する。
 
 ## Top-Level Map
@@ -27,6 +27,7 @@
 | `api/routes/` | auth、projects、scans、findings、reviews、decisions、reports、reproductions、dynamic、DAST routes |
 | `api/cli/` | scan/review/decision/report/reproduction/dynamic/DAST CLI entrypoints |
 | `api/modules/scans/` | scan capability root。所有は下表。新規 scanner は adapter + normalizer + fixture のみ |
+| `api/modules/project-capabilities/` | ファイル一覧、技術判定、検査範囲の計画 |
 | `api/modules/reviews/` | LLM finding review workflow |
 | `api/modules/decisions/` | human decision persistence and workflow |
 | `api/modules/reproductions/` | sandbox reproduction runner and storage |
@@ -55,7 +56,7 @@
 | Reporting | 決定論 Markdown と section 契約 | `api/modules/scans/reporting/`, `web/src/domains/scans/reporting/` | LLM をレポート本文の正にすること |
 | DiagnosticHandoff | scan review、improvementRequest、diagnostic readiness | `api/modules/scans/handoff/`, `web/src/domains/scans/handoff/` | CLI scanner 起動 |
 
-DAST / runtime-scans モジュールは独立のまま。ScanExecution だけがそれらを呼ぶ。NightWorkers 合成と static-intelligence、legacy chat/search はこの所有表の外。
+DAST / runtime-scans モジュールは独立のまま。ScanExecution だけがそれらを呼ぶ。NightWorkersのスキャン結果連携とSecurity Intelligenceの契約は `api/modules/integrations/nightworkers/` にある。
 
 受け入れ条件: 新規 scanner 追加は adapter + normalizer + fixture のみ。report / coverage / handoff / finding-detail に tool 専用分岐を足したら戻す。
 
@@ -71,7 +72,7 @@ DAST / runtime-scans モジュールは独立のまま。ScanExecution だけが
 | Change finding detail | `api/modules/scans/findings/`, `web/src/domains/scans/findings/` | `api/routes/findings.route.ts` | profile orchestrator |
 | Change finding review | `api/modules/reviews/`, `api/providers/` | `api/routes/reviews.route.ts`, `shared/schemas/reviews.schema.ts` | DAST/dynamic internals |
 | Change human decision | `api/modules/decisions/` | `api/routes/decisions.route.ts`, scan UI domain | tool runner internals |
-| Change reproduction/dynamic/DAST | matching `api/modules/*/` directory and CLI entrypoint | route tests, shared schema, Docker README if behavior changes | legacy knowledge routes |
+| Change reproduction/dynamic/DAST | matching `api/modules/*/` directory and CLI entrypoint | route tests, shared schema, Docker README if behavior changes | settings UI |
 | Change scan UI | `web/src/domains/scans/` | `web/src/api.ts`, `web/src/styles-scans.css`, shared schema | backend runner implementation unless API changes |
 | Change auth/API shell | `api/routes/auth.route.ts`, `api/modules/auth/`, `api/middleware/auth.ts` | `web/src/api.ts`, `web/src/domains/auth/login-domain.tsx` | scan runner details |
 | Change env/config | `api/app/env.ts`, `api/config/appDefaults.ts`, `.env.example` | `drizzle.config.ts`, README environment table | unrelated frontend views |

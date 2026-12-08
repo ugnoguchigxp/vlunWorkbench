@@ -498,10 +498,15 @@ bun run check:release-metadata
   <h2 id="10-slice-563--public-truth-and-security-first-entry">
     10. Slice 56.3 — Public truth and security-first entry
   </h2>
+  <p>
+    製品入口と配布構成の実装手順は、スキャン機能への集約計画に従う。
+    測定結果の公開とリリース判定には本Sliceの条件を適用する。
+    <a href="./security-scanner-focus-implementation-plan.html">スキャン機能への集約計画</a>
+  </p>
   <h3 id="changes-3">Changes</h3>
   <ul>
     <li>authoritative Linux resultとlocal diagnostic resultを別tableとして生成する。</li>
-    <li>READMEのPhase 50数値をgenerated current resultへ置き換える。</li>
+    <li>READMEの測定値を、対象コミットと証跡を明示した生成結果へ置き換える。</li>
     <li>
       <code>v1.0.0</code> tagは移動せず、次versionのrelease
       noteを新規作成する。
@@ -510,30 +515,23 @@ bun run check:release-metadata
       <code>/</code>、brand
       link、login後defaultを<code>/scans</code>へ変更する。
     </li>
+    <li>ProjectsとScansを標準のナビゲーションにする。</li>
     <li>
-      Projects / Scansをprimary navigation、Knowledge / Chat / Searchをsecondary surfaceにする。
+      Chat、Search、Knowledgeのルートと汎用検索・知識インデックスの実行構成を標準配布から外す。
     </li>
-    <li>
-      default <code>security</code> product modeではChat/Search/Knowledge
-      routeとagentic/RAG runtimeを composeしない。必要な環境だけ<code
-        >extended</code
-      >
-      modeを明示選択する。
-    </li>
-    <li>scan reviewに必要なLLM routeはChat product surfaceから独立させる。</li>
+    <li>検出結果のレビューに必要なLLMの設定と処理をスキャンの構成に含める。</li>
   </ul>
   <h3 id="acceptance-3">Acceptance</h3>
   <ul>
     <li>fresh loginから2操作以内にscan開始へ到達できる。</li>
     <li><code>/</code>とbrandがScansへ到達する。</li>
     <li>READMEにofficial、diagnostic、limitations、evidence URL/hashが同時表示される。</li>
-    <li>security modeでChat/Search/Knowledge navigation、API、background runtimeが起動しない。</li>
-    <li>extended modeを無効にしてもscan review/report fallbackが動作する。</li>
+    <li>標準配布の画面、API、起動構成に廃止したChat、Search、Knowledgeが含まれない。</li>
+    <li>標準配布で検出結果のレビューが動作し、LLM未設定時は基本レポートが生成される。</li>
   </ul>
   <h3 id="verification-3">Verification</h3>
   <pre><code class="language-bash">bun run docs:security-capability
 bun run check:security-capability-docs
-bunx vitest run web/src/router.test.tsx web/src/app-header.test.tsx
 bun run test:e2e
 bun run check:release-metadata
 </code></pre>
@@ -775,8 +773,8 @@ bun run verify:professional-capability:report
       testを追加する。
     </li>
     <li>
-      admin-users、agentic-search、artifacts、business-logic、chat、finding-reviewsへroute
-      testを追加する。
+      admin-users、business-logic、finding-reviewsへ認証・認可、入力検証、成功時のルートテストを追加する。
+      廃止するagentic-search、チャット用artifacts、chatのAPIには廃止後の応答を確認するテストを設ける。
     </li>
     <li>
       Scans UIのlaunch、preflight、result、review、report、zero-findingをcomponent/E2Eで覆う。
@@ -786,7 +784,9 @@ bun run verify:professional-capability:report
       >をprofile/preflight/execution/finding/reportの依存方向へ分割する。
     </li>
     <li>
-      <code>static-intelligence</code>をinventory/generation/query/exportへ分割する。
+      <code>static-intelligence</code
+      >配下でスキャンが使うファイル一覧と解析処理を、共通処理として移設する。
+      <a href="./security-scanner-focus-implementation-plan.html#extract-shared">共通処理の移設</a>
     </li>
     <li>NightWorkersをapp compositionからintegration module factoryへ隔離する。</li>
     <li>
@@ -796,9 +796,11 @@ bun run verify:professional-capability:report
   </ul>
   <h3 id="acceptance-11">Acceptance</h3>
   <ul>
-    <li>追加した6 routeすべてに認証/認可、invalid input、successの専用testがある。</li>
+    <li>
+      維持するルートは認証・認可、入力検証、成功応答を、廃止するルートは未提供時の応答を専用テストで確認できる。
+    </li>
     <li>diagnostics各submoduleにpositive/negative testがある。</li>
-    <li>scans/static-intelligence間に新しい循環依存がない。</li>
+    <li>スキャンが共通処理を直接参照し、Intelligenceの生成・検索・永続化に依存しない。</li>
     <li>app compositionがNightWorkers concrete repository/serviceを直接newしない。</li>
     <li>plugin analyzer/extractor追加時に同じ能力を複数registryへ登録しない。</li>
     <li>refactor前後でpublic API/schema/metric hashが意図せず変化しない。</li>
@@ -958,8 +960,8 @@ git diff --check
     </li>
     <li>
       <input disabled="" type="checkbox" />
-      <code>/</code>とbrandがScansへ到達し、security modeがdefault
-      surfaceになる。
+      <code>/</code
+      >とロゴからScansへ到達し、標準配布がスキャン用の構成になる。
     </li>
     <li><input disabled="" type="checkbox" /> OWASP弱点categoryとholdout targetを満たす。</li>
     <li>
@@ -1029,7 +1031,7 @@ git diff --check
     <li>target project codeをhostでspawnした。</li>
     <li>imported SARIFまたはLLM outputだけでfindingをconfirmedへ昇格した。</li>
     <li>source、snippet、credential、absolute home pathをrelease artifactへ保存した。</li>
-    <li>security mode無効化によりscan review/reportのdeterministic fallbackが壊れた。</li>
+    <li>汎用機能の撤去後、検出レビューまたはLLM未設定時の基本レポートを利用できない。</li>
     <li>required gateがblockedのままclaim、support tier、tagを進めた。</li>
   </ul>
   <p>

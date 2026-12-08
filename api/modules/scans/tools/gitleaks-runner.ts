@@ -170,17 +170,13 @@ export class GitleaksRunner {
 				await fs.chmod(tempJsonPath, 0o600).catch(() => {});
 			}
 		}
-		const stdout = options.normalizePathsRelativeTo
-			? normalizeScannerOutputText(
-					runResult.stdout,
-					options.normalizePathsRelativeTo,
-				)
+		const outputRoot =
+			options.normalizePathsRelativeTo ?? scopedWorkspace?.path;
+		const stdout = outputRoot
+			? normalizeScannerOutputText(runResult.stdout, outputRoot)
 			: runResult.stdout;
-		const stderr = options.normalizePathsRelativeTo
-			? normalizeScannerOutputText(
-					runResult.stderr,
-					options.normalizePathsRelativeTo,
-				)
+		const stderr = outputRoot
+			? normalizeScannerOutputText(runResult.stderr, outputRoot)
 			: runResult.stderr;
 		const elapsedMs = Date.now() - startTime;
 		const executionMetadata = {
@@ -213,11 +209,8 @@ export class GitleaksRunner {
 		try {
 			rawJsonText = await fs.readFile(tempJsonPath, "utf8");
 			rawJson = JSON.parse(rawJsonText);
-			if (options.normalizePathsRelativeTo) {
-				rawJson = normalizeStructuredOutputPaths(
-					rawJson,
-					options.normalizePathsRelativeTo,
-				);
+			if (outputRoot) {
+				rawJson = normalizeStructuredOutputPaths(rawJson, outputRoot);
 				rawJsonText = JSON.stringify(rawJson);
 			}
 			jsonValid = true;

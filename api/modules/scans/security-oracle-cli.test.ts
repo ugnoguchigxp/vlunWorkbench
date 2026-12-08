@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDbConnection, type DbConnection } from "../../db";
 import { closeTestDbConnection } from "../../db/testing/connection";
 import { migrateTestDatabase } from "../../db/testing/migrate";
+import { writeScannerFixtureManifest } from "../../testing/scanner-fixture-manifest";
 
 async function writeMockTool(
 	binDir: string,
@@ -69,7 +70,7 @@ if (outIdx >= 0) {
 		? [{
 			RuleID: "generic-api-key",
 			Description: "Generic API Key",
-			File: process.env.MOCK_GITLEAKS_PATH ?? path.join(process.env.MOCK_REPO_PATH ?? process.cwd(), "Dockerfile"),
+			File: process.env.MOCK_GITLEAKS_PATH ?? path.join(args[args.indexOf("--source") + 1] ?? process.cwd(), "Dockerfile"),
 			StartLine: 18,
 			EndLine: 18,
 			Secret: "super-secret-value"
@@ -110,6 +111,7 @@ describe("Security oracle CLI contract", () => {
 	let artifactRoot: string;
 	let repoPath: string;
 	let mockBinDir: string;
+	let scannerManifestPath: string;
 	let reviewFixturePath: string;
 	let connection: DbConnection;
 
@@ -127,6 +129,11 @@ describe("Security oracle CLI contract", () => {
 		await fs.writeFile(path.join(repoPath, "package.json"), "{}\n");
 		repoPath = await fs.realpath(repoPath);
 		await writeMockScanners(mockBinDir);
+		scannerManifestPath = await writeScannerFixtureManifest(tempDir, {
+			gitleaks: "8.30.1",
+			osv: "2.4.0",
+			semgrep: "1.171.0",
+		});
 		reviewFixturePath = path.join(tempDir, "scan-review.json");
 		await fs.writeFile(
 			reviewFixturePath,
@@ -181,6 +188,7 @@ describe("Security oracle CLI contract", () => {
 				AZURE_OPENAI_API_KEY: "",
 				AZURE_OPENAI_ENDPOINT: "",
 				VULN_WORKBENCH_SCAN_REVIEW_FIXTURE: reviewFixturePath,
+				VULN_WORKBENCH_SCANNER_DATA_MANIFEST: scannerManifestPath,
 				...envOverrides,
 			},
 			stderr: "pipe",

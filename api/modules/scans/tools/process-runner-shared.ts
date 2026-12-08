@@ -13,6 +13,12 @@ export function getCleanEnv(): Record<string, string> {
 	const cleanEnv: Record<string, string> = {};
 	for (const [key, val] of Object.entries(process.env)) {
 		const normalizedKey = key.toUpperCase();
+		// Git rejects injected config when the credential filter removes its numbered keys.
+		if (
+			normalizedKey === "GIT_CONFIG_COUNT" ||
+			normalizedKey.startsWith("GIT_CONFIG_VALUE_")
+		)
+			continue;
 		if (
 			val &&
 			!normalizedKey.includes("OPENAI") &&

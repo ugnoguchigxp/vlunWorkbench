@@ -1,12 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import {
-	BookOpen,
-	Bot,
 	Database,
 	FolderKanban,
 	Grid2X2,
 	LogOut,
-	Search,
 	Settings,
 	Shield,
 } from "lucide-react";
@@ -14,9 +11,6 @@ import type { AuthUser } from "./api";
 import { defaultShowcaseTableSearch } from "./showcase-table-search";
 
 export type HeaderActiveItem =
-	| "knowledge"
-	| "chat"
-	| "search"
 	| "settings"
 	| "admin"
 	| "showcase"
@@ -41,7 +35,7 @@ export function AppHeader({
 }: AppHeaderProps) {
 	return (
 		<header className="topbar">
-			<Link to="/chat" className="brand">
+			<Link to="/scans" search={{}} className="brand">
 				<Database className="icon" />
 				<span>vulnWorkbench</span>
 			</Link>
@@ -58,18 +52,6 @@ export function AppHeader({
 					>
 						<Shield className="icon" />
 						Scans
-					</Link>
-					<Link to="/knowledge" className={menuClass(active === "knowledge")}>
-						<BookOpen className="icon" />
-						Knowledge
-					</Link>
-					<Link to="/chat" className={menuClass(active === "chat")}>
-						<Bot className="icon" />
-						Chat
-					</Link>
-					<Link to="/search" className={menuClass(active === "search")}>
-						<Search className="icon" />
-						Search
 					</Link>
 					<Link to="/settings" className={menuClass(active === "settings")}>
 						<Settings className="icon" />

@@ -488,6 +488,7 @@ describe("SQLite Writer", () => {
 				],
 				{
 					cwd: process.cwd(),
+						stdin: "pipe",
 					stdout: "pipe",
 					stderr: "pipe",
 				},
@@ -495,8 +496,32 @@ describe("SQLite Writer", () => {
 		}));
 		let outputs: Array<{ writerInstanceId: string; pid: number }> = [];
 		try {
+				const deadline = Date.now() + 8_000;
 			outputs = await Promise.all(
 				clients.map(async (client, index) => {
+						while (!(await Bun.file(client.outputPath).exists())) {
+							if (client.process.exitCode !== null) {
+								const stderr = await new Response(client.process.stderr).text();
+								throw new Error(
+									`Concurrent Writer client ${index} exited before it wrote its result: ${stderr.trim()}`,
+								);
+							}
+							if (Date.now() >= deadline) {
+								throw new Error(
+									`Concurrent Writer client ${index} did not write its result`,
+								);
+							}
+							await Bun.sleep(20);
+						}
+						return JSON.parse(await readFile(client.outputPath, "utf8")) as {
+							writerInstanceId: string;
+							pid: number;
+						};
+					}),
+				);
+				await Promise.all(
+					clients.map(async (client, index) => {
+						client.process.stdin.end();
 					const [stderr, exitCode] = await Promise.all([
 						new Response(client.process.stderr).text(),
 						client.process.exited,
@@ -506,10 +531,6 @@ describe("SQLite Writer", () => {
 							`Concurrent Writer client ${index} failed (exit ${exitCode}): ${stderr.trim()}`,
 						);
 					}
-					return JSON.parse(await readFile(client.outputPath, "utf8")) as {
-						writerInstanceId: string;
-						pid: number;
-					};
 				}),
 			);
 		} finally {
@@ -537,11 +558,7 @@ describe("SQLite Writer", () => {
 		} finally {
 			readOnly.close();
 		}
-		const writerPid = outputs[0]?.pid;
-		if (!writerPid) throw new Error("Autostarted Writer PID is unavailable.");
-		process.kill(writerPid, "SIGTERM");
-		await waitForProcessExit(writerPid);
-		writerPids.delete(writerPid);
+		expect(outputs[0]?.pid).toBeGreaterThan(0);
 	}, 45_000);
 
 	it("rejects hard-linked database aliases that cannot share WAL sidecars", async () => {

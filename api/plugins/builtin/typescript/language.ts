@@ -1,5 +1,5 @@
 import type { TechnologyPluginV1 } from "../../../modules/project-capabilities/plugin-contract";
-import { TYPESCRIPT_JAVASCRIPT_ANALYZER } from "../../../modules/static-intelligence/project-structure/analyzers/typescript-javascript";
+import { TYPESCRIPT_JAVASCRIPT_ANALYZER } from "../../../modules/project-capabilities/project-structure/analyzers/typescript-javascript";
 import { extractJavaScriptTypeScriptEndpoints } from "../../../modules/threat-models/endpoint-extractors/javascript-typescript";
 import { pathDetector } from "../helpers";
 

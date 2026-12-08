@@ -33,22 +33,12 @@ describe("test file discovery", () => {
 
 	test("routes tests that need native bidirectional child pipes through Node", () => {
 		expect(
-			isVitestFile(
-				"api/modules/static-intelligence/static-intelligence-mcp-stdio.test.ts",
-			),
-		).toBe(true);
-		expect(
 			isVitestFile("api/modules/dast/playwright-browser-adapter.test.ts"),
 		).toBe(true);
 		expect(isVitestFile("api/modules/scans/execution/profile-runner.test.ts")).toBe(false);
 	});
 
 	test("extends subprocess-heavy fixture timeouts and keeps ordinary tests at the default", () => {
-		expect(
-			bunTestTimeoutMs(
-				"api/modules/static-intelligence/intelligence-agent-query-cli.test.ts",
-			),
-		).toBe(20_000);
 		expect(
 			bunTestTimeoutMs("api/modules/scans/execution/profile-runner.test.ts"),
 		).toBe(20_000);

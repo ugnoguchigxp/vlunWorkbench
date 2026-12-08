@@ -1,11 +1,15 @@
 import { chmod, cp, mkdir, rm } from "node:fs/promises";
 import path from "node:path";
+import { writeScannerFixtureManifest } from "../../api/testing/scanner-fixture-manifest";
 
 const databasePath = path.resolve(
 	process.env.DATABASE_URL ?? ".tmp/e2e/vuln-workbench.sqlite",
 );
-const contentRoot = path.resolve(
-	process.env.CONTENT_ROOT ?? ".tmp/e2e/content",
+const scannerManifestRoot = path.dirname(
+	path.resolve(
+		process.env.VULN_WORKBENCH_SCANNER_DATA_MANIFEST ??
+			".tmp/e2e/scanner-data/fixture-scanner-manifest.json",
+	),
 );
 const projectRoot = path.resolve(".tmp/e2e/projects");
 const artifactRoot = path.resolve(
@@ -20,6 +24,18 @@ const fixtureProjects = [
 	{
 		source: fixtureProjectRoot,
 		destination: path.join(projectRoot, "fixture-project-semgrep"),
+	},
+	{
+		source: fixtureProjectRoot,
+		destination: path.join(projectRoot, "fixture-project-diff"),
+	},
+	{
+		source: fixtureProjectRoot,
+		destination: path.join(projectRoot, "fixture-project-overview"),
+	},
+	{
+		source: fixtureProjectRoot,
+		destination: path.join(projectRoot, "fixture-project-overview-other"),
 	},
 	{
 		source: path.resolve("tests/e2e/fixtures/maven-war-project"),
@@ -43,10 +59,17 @@ await Promise.all([
 ]);
 await Promise.all([
 	mkdir(path.dirname(databasePath), { recursive: true }),
-	mkdir(contentRoot, { recursive: true }),
+	mkdir(scannerManifestRoot, { recursive: true }),
 	mkdir(projectRoot, { recursive: true }),
 	mkdir(artifactRoot, { recursive: true }),
 ]);
+await writeScannerFixtureManifest(scannerManifestRoot, {
+	gitleaks: "8.30.1",
+	osv: "2.4.0",
+	trivy: "0.72.0",
+	semgrep: "1.171.0",
+	zizmor: "1.29.0",
+});
 await Promise.all(
 	fixtureProjects.map((fixture) =>
 		cp(fixture.source, fixture.destination, { recursive: true }),

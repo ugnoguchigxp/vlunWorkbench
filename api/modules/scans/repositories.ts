@@ -8,6 +8,7 @@ import {
 	scanRuns,
 	toolRuns,
 } from "../../db/schema";
+import { scannerHistoryRunFilter } from "./scanner-history-filters";
 
 export { ArtifactRepository } from "./execution/lifecycle/artifact-repository";
 export { FindingRepository } from "./findings/finding-repository";
@@ -305,10 +306,15 @@ export class ScanRepository {
 		);
 	}
 
-	async findById(id: string) {
+	async findById(id: string, options?: { includeRetiredStructure?: boolean }) {
 		return (
 			(await this.db.query.scanRuns.findFirst({
-				where: eq(scanRuns.id, id),
+				where: and(
+					eq(scanRuns.id, id),
+					options?.includeRetiredStructure
+						? undefined
+						: scannerHistoryRunFilter(),
+				),
 			})) ?? null
 		);
 	}
@@ -319,7 +325,7 @@ export class ScanRepository {
 
 	async listScanRunsByProject(projectId: string) {
 		return await this.db.query.scanRuns.findMany({
-			where: eq(scanRuns.projectId, projectId),
+			where: and(eq(scanRuns.projectId, projectId), scannerHistoryRunFilter()),
 			orderBy: (fields, { desc }) => [desc(fields.createdAt), desc(fields.id)],
 		});
 	}

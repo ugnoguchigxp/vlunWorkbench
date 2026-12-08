@@ -46,7 +46,6 @@ If no LLM route is configured, or an LLM response fails schema validation, the s
 - Download the stored scanner findings as text without AI summaries or remediation advice.
 - Ask an LLM to assess evidence strength, false-positive likelihood, exploitability, business impact, priority, and remediation.
 - Produce a Markdown report and a standalone handoff prompt for a developer or coding agent.
-- Expose bounded code-structure and security information to external agents without returning source bodies.
 
 A **scan profile** is a saved execution menu: it defines the scope, required tools, timeouts, result policy, and failure behavior. Profiles make repeated runs comparable and avoid rebuilding every scanner command by hand.
 
@@ -94,14 +93,13 @@ The check covers `.env`, the database, migrations, the admin account, the port, 
 
 ### Run the first scan in the UI
 
-1. In **Projects**, register the absolute path of the repository to inspect. The native folder picker is available to administrators on macOS.
-2. Open **Scans** and select the project.
-3. Start with the `baseline` profile and review its preflight result.
-4. Run the scan and inspect each tool’s progress and findings.
-5. To use an LLM, configure an endpoint under **Settings > AI・モデル**, then select models under **Settings > タスクルーティング**.
-6. Open the report and review coverage, limitations, evidence, and remediation guidance.
+1. Set `PROJECT_ALLOWED_ROOTS` in `.env` to the parent directories that contain your repositories.
+2. Sign in. Scans opens by default. Register the repository's absolute path in **Projects**, or select **プロジェクトを追加** in **Scans**.
+3. Select the project in **Scans**. A full scan defaults to **ソースセキュリティ保証** (`source-assurance`). Choose **作業ツリー**, **コミット**, or **ブランチ差分** under **Scan target** to use the Git diff profile `change-gate`. Select **差分を確認** to review changed files before starting.
+4. Select **スキャンを開始**. Review the preflight feedback if a required scanner, data bundle, or configuration is missing. When the run finishes, inspect findings and recorded coverage.
+5. Open **レポート MD** to view or download the Markdown report. The base report uses saved scanner evidence. LLM review and summary are optional and configured in **Settings**.
 
-A **preflight** is the check performed before scanner execution. It confirms that required tools, files, Docker images, permissions, and target inputs are available. A missing required dependency blocks the run before partial output can be mistaken for a valid assessment.
+Preflight checks whether the selected profile can run. The saved coverage shows which checks actually ran and why others were skipped or failed.
 
 ## How results are stored
 
@@ -238,7 +236,7 @@ Back up `LLM_SETTINGS_ENCRYPTION_KEY` separately. A database backup cannot recov
 
 ## LLM routing and credentials
 
-Administrators register providers and models under **Settings > AI・モデル** and map each task to a model under **Settings > タスクルーティング**. Task routing means that finding review, report summarization, and search can use different provider/model combinations.
+Administrators register providers and models under **Settings > AI・モデル** and map each task to a model under **Settings > タスクルーティング**. Finding review, scan review, and report summarization can use different models.
 
 | Task | Purpose |
 | --- | --- |
@@ -246,7 +244,6 @@ Administrators register providers and models under **Settings > AI・モデル**
 | `scan_review` | Prioritize a complete scan and produce triage, remediation, and a standalone handoff. |
 | `report_summary` | Add a short AI-generated summary to an existing base report. |
 | `evidence_context` | Reshape saved evidence for a later bounded task. |
-| `agentic_search` | Perform multi-step search over configured local knowledge sources. |
 
 Stored API keys are encrypted with AES-256-GCM, an authenticated encryption method that both hides the value and detects modification. Generate a 32-byte key and set `LLM_SETTINGS_ENCRYPTION_KEY` in `.env` before storing provider credentials:
 
@@ -275,7 +272,7 @@ If the Writer is unavailable, the application fails the mutation instead of fall
 | `api/routes/` | HTTP endpoints for authentication, projects, scans, findings, settings, and reports. |
 | `api/modules/scans/` | Profiles, execution, normalization, evidence, comparison, and reporting. |
 | `api/modules/runtime-isolation/` | Qualification and execution of disposable Docker target environments. |
-| `api/modules/static-intelligence/` | Bounded code-structure and scanner-backed data for external agents. |
+| `api/modules/project-capabilities/` | Source inventory, technology detection, and capability planning used by scans. |
 | `web/src/` | The React user interface. React builds the UI from reusable components. |
 | `shared/schemas/` | Data contracts and validation shared by the API and UI. |
 | `drizzle/` | Forward SQLite migrations. Drizzle is the TypeScript database layer. |
@@ -296,31 +293,20 @@ Built-in technology plugins inspect project files to identify languages, depende
 
 Detecting a language does not guarantee that every runtime profile can automatically start that project. The persisted preflight and coverage records are authoritative for each scan.
 
-## Static Intelligence and MCP
+## Upgrading an existing installation
 
-vulnWorkbench can publish saved diagnostic results and lightweight code structure for external coding agents. This read model is called **Static Intelligence**. It exposes file names, imports and exports, package relationships, route candidates, and evidence references without returning source-code bodies.
+Project Intelligence, Ontology Handoff, Chat, Knowledge, and Search have been retired. Remove MCP client entries for `mcp:static-intelligence` and jobs that call `intelligence:*` or `import:markdown`. The application ignores the corresponding Static Intelligence, Wiki, and search environment variables.
 
-**MCP** (Model Context Protocol) is a standard interface through which AI applications call external tools. The bundled MCP server is read-only except for one explicit preparation action, which queues background generation. It does not start security scanners, run verification commands, or apply patches.
+| Previous entry | Where to find scanner results |
+| --- | --- |
+| Project Intelligence links | The matching Projects detail page shows recent scans. |
+| Chat, Knowledge, and Search links | Scans opens with the registered projects. |
+| Intelligence HTTP endpoints, CLI, and MCP | Use Scans, the scan API, `oracle:security`, or `report:scan`. |
+| NightWorkers | Existing scan result and Security Intelligence endpoints use the same enablement and authorization conditions. |
 
-```bash
-bun run mcp:static-intelligence -- --list-tools
-bun run mcp:static-intelligence -- --smoke
-```
+For upgrades, close intake and stop the previous application and preparation workers after their active work finishes. Use the Writer to back up SQLite, and save the corresponding artifact files and LLM encryption key. Check ambiguous structure-only runs before applying migrations. Apply the migration before starting the new application, then verify existing history and artifact downloads before reopening intake. Restore the previous application, settings, and matching database and artifact backup if verification fails before intake resumes. See the [production runbook](spec/decisions/production-runbook.html).
 
-Path-based MCP access is fail-closed. Set `STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS` in `.env` to a comma-separated list of absolute parent directories; an empty value rejects every project path.
-
-Build one generation from an existing scan:
-
-```bash
-bun run intelligence:build -- \
-  --scan-run-id <scan-run-id> \
-  --include-semantic false \
-  --pretty true
-```
-
-**Semantic search** looks for meaning rather than exact word matches. With `--include-semantic false`, generation uses structure and scanner records without calling an external embedding model.
-
-NightWorkers integration APIs are present but disabled by default. vulnWorkbench remains the evidence source; task compilation, code changes, and verification orchestration belong to the integrating system.
+Migration `0041` archives confirmed structure preparation runs. Normal scan records and saved report bytes are preserved. New reports, artifact listings, and artifact downloads exclude the retired derived artifacts. Legacy tables and artifact files are retained on disk.
 
 ## Security boundaries
 
@@ -332,7 +318,6 @@ NightWorkers integration APIs are present but disabled by default. vulnWorkbench
 - Active DAST rejects production targets and requires valid Rules of Engagement, exact methods and paths, request budgets, expiry, and a reset contract.
 - **Rules of Engagement (RoE)** are the recorded authorization defining where, when, how, and how often an active assessment may operate.
 - LLM bundles are bounded and redacted, and prompts prohibit claims about repository or runtime data outside the saved bundle.
-- Static Intelligence omits source bodies and arbitrary string literals.
 
 Before production-like use, replace the development `JWT_SECRET` and configure HTTPS, secure cookies, CORS origins, trusted proxy ranges, and encryption keys. CORS controls which Web origins may call the API. See [SECURITY.md](SECURITY.md) for the release and incident policy.
 

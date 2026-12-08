@@ -1,4 +1,3 @@
-import path from "node:path";
 import { z } from "zod";
 import {
 	APP_CONFIG_DEFAULTS,
@@ -8,7 +7,6 @@ import {
 	RUNTIME_SETTINGS_DEFAULTS,
 	type RuntimeIsolationSettings,
 } from "../config/runtime-settings";
-import { AGENTIC_SEARCH_DEFAULTS } from "../modules/agentic-search/constants";
 import {
 	normalizeOpenAiBaseUrl,
 	normalizeSqliteDatabaseUrl,
@@ -87,12 +85,6 @@ const optionalSecurityHeadersMode = z.preprocess(
 	z.enum(["auto", "http", "https"]).default("auto"),
 );
 
-const optionalWikiStorageBackend = z.preprocess((value) => {
-	if (typeof value !== "string") return value;
-	const normalized = value.trim().toLowerCase();
-	return normalized.length > 0 ? normalized : undefined;
-}, z.enum(["local", "azure-blob"]).optional());
-
 const optionalScanExecutionMode = z.preprocess((value) => {
 	if (typeof value !== "string") return value;
 	const normalized = value.trim().toLowerCase();
@@ -106,20 +98,12 @@ export const EnvSchema = z.object({
 	HOST: optionalTrimmedString,
 	PORT: z.coerce.number().int().positive().max(65535).optional(),
 	DATABASE_URL: optionalTrimmedString,
-	CONTENT_ROOT: optionalTrimmedString,
-	WIKI_STORAGE_BACKEND: optionalWikiStorageBackend,
-	AZURE_STORAGE_CONNECTION_STRING: optionalTrimmedString,
-	WIKI_BLOB_CONTAINER: optionalTrimmedString,
-	WIKI_BLOB_PREFIX: optionalTrimmedString,
-	EXA_API_KEY: optionalTrimmedString,
-	BRAVE_SEARCH_API_KEY: optionalTrimmedString,
 	OPENAI_API_KEY: optionalTrimmedString,
 	OPENAI_BASE_URL: optionalUrl,
 	CODEX_SDK_TIMEOUT_MS: optionalPositiveInteger,
 	AZURE_OPENAI_ENDPOINT: optionalUrl,
 	AZURE_OPENAI_API_KEY: optionalTrimmedString,
 	AZURE_OPENAI_DEPLOYMENT: optionalTrimmedString,
-	AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT: optionalTrimmedString,
 	LLM_PROVIDER_ALLOWED_HOSTS: optionalTrimmedString,
 	LLM_SETTINGS_ENCRYPTION_KEY: optionalTrimmedString,
 	LLM_SETTINGS_PREVIOUS_ENCRYPTION_KEYS: optionalTrimmedString,
@@ -163,10 +147,6 @@ export const EnvSchema = z.object({
 	VULN_WORKBENCH_RUNTIME_ZAP_IMAGE: optionalTrimmedString,
 	VULN_WORKBENCH_RUNTIME_SCHEMATHESIS_IMAGE: optionalTrimmedString,
 	PROJECT_ALLOWED_ROOTS: optionalTrimmedString,
-	STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS: optionalTrimmedString,
-	STATIC_INTELLIGENCE_PROJECT_CREATION_POLICY: z
-		.enum(["registered_only", "create_within_allowed_roots"])
-		.default("registered_only"),
 	NIGHTWORKERS_INTEGRATION_ENABLED: optionalBoolean,
 	NIGHTWORKERS_INTEGRATION_AUTO_CREATE_PROJECTS: optionalBoolean,
 	NIGHTWORKERS_INTEGRATION_ALLOWED_PROFILES: optionalTrimmedString,
@@ -201,30 +181,13 @@ export type AppEnv = {
 	host: string;
 	port: number;
 	databaseUrl: string;
-	contentRoot: string;
-	wikiStorageBackend: "local" | "azure-blob";
-	azureStorageConnectionString?: string;
-	wikiBlobContainer: string;
-	wikiBlobPrefix: string;
-	wikiBlobPullIntervalMs: number;
-	webSearchProviderMode: "exa" | "brave" | "auto";
-	exaApiKey?: string;
-	exaSearchBaseUrl: string;
-	braveSearchApiKey?: string;
 	openAiApiKey?: string;
 	openAiCredentialSource: "openai" | "azure" | "none";
 	openAiBaseUrl?: string;
-	openAiApiVersion?: string;
-	openAiAgenticSearchModel: string;
-	openAiAgenticSearchDebug: boolean;
-	openAiAgenticSearchMaxToolCalls: number;
-	openAiAgenticSearchMaxFetchCalls: number;
-	openAiAgenticSearchMaxContextChars: number;
 	codexSdkTimeoutMs: number;
 	azureOpenAiEndpoint?: string;
 	azureOpenAiApiKey?: string;
 	azureOpenAiDeployment: string;
-	azureOpenAiEmbeddingsDeployment: string;
 	azureOpenAiApiVersion: string;
 	llmProviderAllowedHosts?: string[];
 	llmSettingsEncryptionKey?: string;
@@ -260,10 +223,6 @@ export type AppEnv = {
 	scanExecutionPlanV2?: boolean;
 	/** SQLite-backed server-owned configuration for isolated runtime targets. */
 	runtimeIsolation?: RuntimeIsolationSettings;
-	staticIntelligenceAllowedProjectRoots?: string[];
-	staticIntelligenceProjectCreationPolicy?:
-		| "registered_only"
-		| "create_within_allowed_roots";
 	nightworkersIntegrationEnabled: boolean;
 	nightworkersIntegrationAutoCreateProjects: boolean;
 	nightworkersIntegrationAllowedProfiles: string[];
@@ -353,9 +312,6 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
 	const openAiBaseUrl = parsed.OPENAI_API_KEY
 		? configuredOpenAiBaseUrl
 		: (azureCompatibleBaseUrl ?? configuredOpenAiBaseUrl);
-	const openAiApiVersion = APP_CONFIG_DEFAULTS.openAiApiVersion;
-	const openAiAgenticSearchModel =
-		parsed.AZURE_OPENAI_DEPLOYMENT || APP_CONFIG_DEFAULTS.azureOpenAiDeployment;
 	const databaseUrl = normalizeSqliteDatabaseUrl(
 		parsed.DATABASE_URL ?? APP_CONFIG_DEFAULTS.databaseUrl,
 	);
@@ -365,32 +321,9 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
 		host: parsed.HOST ?? APP_CONFIG_DEFAULTS.host,
 		port: parsed.PORT ?? APP_CONFIG_DEFAULTS.port,
 		databaseUrl,
-		contentRoot: path.resolve(
-			process.cwd(),
-			parsed.CONTENT_ROOT ?? APP_CONFIG_DEFAULTS.contentRoot,
-		),
-		wikiStorageBackend:
-			parsed.WIKI_STORAGE_BACKEND ??
-			(APP_CONFIG_DEFAULTS.wikiStorageBackend as "local" | "azure-blob"),
-		azureStorageConnectionString: parsed.AZURE_STORAGE_CONNECTION_STRING,
-		wikiBlobContainer:
-			parsed.WIKI_BLOB_CONTAINER ?? APP_CONFIG_DEFAULTS.wikiBlobContainer,
-		wikiBlobPrefix:
-			parsed.WIKI_BLOB_PREFIX ?? APP_CONFIG_DEFAULTS.wikiBlobPrefix,
-		wikiBlobPullIntervalMs: APP_CONFIG_DEFAULTS.wikiBlobPullIntervalMs,
-		webSearchProviderMode: APP_CONFIG_DEFAULTS.webSearchProviderMode,
-		exaApiKey: parsed.EXA_API_KEY,
-		exaSearchBaseUrl: APP_CONFIG_DEFAULTS.exaSearchBaseUrl.replace(/\/+$/, ""),
-		braveSearchApiKey: parsed.BRAVE_SEARCH_API_KEY,
 		openAiApiKey,
 		openAiCredentialSource,
 		openAiBaseUrl,
-		openAiApiVersion,
-		openAiAgenticSearchModel,
-		openAiAgenticSearchDebug: AGENTIC_SEARCH_DEFAULTS.debug,
-		openAiAgenticSearchMaxToolCalls: AGENTIC_SEARCH_DEFAULTS.maxToolCalls,
-		openAiAgenticSearchMaxFetchCalls: AGENTIC_SEARCH_DEFAULTS.maxFetchCalls,
-		openAiAgenticSearchMaxContextChars: AGENTIC_SEARCH_DEFAULTS.maxContextChars,
 		codexSdkTimeoutMs:
 			parsed.CODEX_SDK_TIMEOUT_MS ??
 			RUNTIME_SETTINGS_DEFAULTS.codexSdkTimeoutMs,
@@ -399,9 +332,6 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
 		azureOpenAiDeployment:
 			parsed.AZURE_OPENAI_DEPLOYMENT ??
 			APP_CONFIG_DEFAULTS.azureOpenAiDeployment,
-		azureOpenAiEmbeddingsDeployment:
-			parsed.AZURE_OPENAI_EMBEDDINGS_DEPLOYMENT ??
-			APP_CONFIG_DEFAULTS.azureOpenAiEmbeddingsDeployment,
 		azureOpenAiApiVersion: APP_CONFIG_DEFAULTS.azureOpenAiApiVersion,
 		llmProviderAllowedHosts:
 			parsed.LLM_PROVIDER_ALLOWED_HOSTS?.split(",")
@@ -507,11 +437,6 @@ export function readAppEnv(env: NodeJS.ProcessEnv = process.env): AppEnv {
 				parsed.VULN_WORKBENCH_RUNTIME_SCHEMATHESIS_IMAGE ??
 				runtimeIsolationDefaults.schemathesisImage,
 		},
-		staticIntelligenceAllowedProjectRoots: parseAllowedProjectRoots(
-			parsed.STATIC_INTELLIGENCE_ALLOWED_PROJECT_ROOTS,
-		),
-		staticIntelligenceProjectCreationPolicy:
-			parsed.STATIC_INTELLIGENCE_PROJECT_CREATION_POLICY,
 		nightworkersIntegrationEnabled:
 			parsed.NIGHTWORKERS_INTEGRATION_ENABLED ?? false,
 		nightworkersIntegrationAutoCreateProjects:

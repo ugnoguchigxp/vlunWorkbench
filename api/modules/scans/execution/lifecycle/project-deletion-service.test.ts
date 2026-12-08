@@ -173,7 +173,7 @@ describe("ProjectDeletionService", () => {
 		});
 	});
 
-	it("refuses deletion while static intelligence is still requested", async () => {
+	it("allows deletion when only retired preparation work remains", async () => {
 		const project = await projectRepository.createProject({
 			ownerUserId: userId,
 			name: "Code",
@@ -196,15 +196,7 @@ describe("ProjectDeletionService", () => {
 				userId,
 				confirmation: "Code",
 			}),
-		).rejects.toMatchObject({
-			status: 409,
-			code: "PROJECT_HAS_ACTIVE_WORK",
-			details: {
-				activeWork: [
-					{ kind: "static_intelligence_prepare_jobs", count: 1 },
-				],
-			},
-		});
+		).resolves.toMatchObject({ deletedProjectId: project.id });
 	});
 
 	it("rolls back the cleanup job when deleting the project fails", async () => {

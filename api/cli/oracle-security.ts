@@ -8,6 +8,7 @@ import {
 import { readAppEnv } from "../app/env";
 import { createDbConnection } from "../db";
 import { LlmSettingsRepository } from "../modules/llm-settings/llm-settings.repository";
+import { EXTERNAL_SCANNER_PATH_PREFIX } from "../modules/scans/execution/diff/diff-output-paths";
 import {
 	executionConfigFromPolicy,
 	resolveScanExecutionPolicy,
@@ -401,6 +402,10 @@ function locationSummary(location: unknown, repoRoot: string) {
 	const relativeLocation = path.relative(normalizedRoot, absoluteLocation);
 	if (
 		!relativeLocation ||
+		relativeLocation
+			.split(path.sep)
+			.join("/")
+			.startsWith(EXTERNAL_SCANNER_PATH_PREFIX) ||
 		relativeLocation === ".." ||
 		relativeLocation.startsWith(`..${path.sep}`) ||
 		path.isAbsolute(relativeLocation)

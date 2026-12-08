@@ -20,7 +20,6 @@ vi.mock("./api", async () => {
 		fetchRuntimeSettings: vi.fn(),
 		updateLlmSettings: vi.fn(),
 		updateRuntimeSettings: vi.fn(),
-		updateSystemContext: vi.fn(),
 		generateDastAuthEncryptionKey: vi.fn(),
 		autoConfigureRuntimeIsolation: vi.fn(),
 		checkLlmProviderHealth: vi.fn(),
@@ -82,13 +81,6 @@ const runtimeSettings = {
 const props: SettingsPanelProps = {
 	isAdmin: true,
 	appHealth: { status: "ok", service: "api" },
-	sourceHealth: { service: "wiki", git: null },
-	systemContextText: "context",
-	systemContextUpdatedAt: "2026-09-13T00:00:00.000Z",
-	systemContextSaving: false,
-	onSystemContextTextChange: vi.fn(),
-	onSystemContextSaved: vi.fn(),
-	onSystemContextSavingChange: vi.fn(),
 	onDirtyChange: vi.fn(),
 };
 
@@ -132,10 +124,6 @@ beforeEach(() => {
 		updatedAt: "2026-09-13T01:00:00.000Z",
 	}));
 	vi.mocked(api.updateRuntimeSettings).mockResolvedValue(runtimeSettings);
-	vi.mocked(api.updateSystemContext).mockResolvedValue({
-		systemContext: "saved",
-		updatedAt: "2026-09-13T01:00:00.000Z",
-	});
 	vi.mocked(api.generateDastAuthEncryptionKey).mockResolvedValue({
 		...runtimeSettings,
 		dastAuthEncryptionKeyConfigured: true,
@@ -196,14 +184,12 @@ describe("useSettingsPanelModel", () => {
 			}
 		});
 		await act(async () => {
-			await latest?.handleSaveSystemContext();
 			await latest?.handleSaveRuntimeSettings();
 			await latest?.handleGenerateDastAuthKey();
 			await latest?.handleAutoConfigureRuntimeIsolation();
 			await latest?.handleHealth("local");
 			await latest?.refreshCodexStatus();
 		});
-		expect(api.updateSystemContext).toHaveBeenCalled();
 		expect(api.updateRuntimeSettings).toHaveBeenCalled();
 		await act(async () => {
 			latest?.handleDeleteEndpoint("local");
